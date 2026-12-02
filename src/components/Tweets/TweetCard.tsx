@@ -1,5 +1,3 @@
-import Image from "next/image";
-import Link from "next/link";
 import type { Tweet, TweetProfile } from "@/lib/tweets";
 import { cx } from "@/components/cx";
 import TweetMedia from "./TweetMedia";
@@ -52,21 +50,23 @@ export default function TweetCard({
 			)}
 			<header className={styles.author}>
 				{profile.avatarUrl && (
-					<Image
+					<img
 						src={profile.avatarUrl}
 						alt=""
 						width={48}
 						height={48}
+						loading="lazy"
+						decoding="async"
 						className={styles.avatar}
 					/>
 				)}
 				<div className={styles.byline}>
 					<strong>{profile.displayName}</strong>
-					<Link href={`/tweets/${tweet.id}`} className="piko-t-meta">
+					<a href={`/tweets/${tweet.id}`} className="piko-t-meta">
 						<time dateTime={tweet.createdAt.toISOString()}>
 							{dateFormatter.format(tweet.createdAt)}
 						</time>
-					</Link>
+					</a>
 				</div>
 			</header>
 			<TweetText segments={tweet.segments} className={styles.text} />

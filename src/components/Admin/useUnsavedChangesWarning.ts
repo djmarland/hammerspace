@@ -11,7 +11,7 @@ const MESSAGE = "You have unsaved changes. Are you sure you want to leave?";
  * own `beforeunload` prompt.
  *
  * The link check is a capture-phase listener on `document` so it runs before
- * `next/link` handles the click, and can cancel the client-side navigation.
+ * the browser follows the link, and can cancel the navigation.
  */
 export function useUnsavedChangesWarning(isDirty: boolean) {
 	useEffect(() => {

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import SidePageHeader from "@/components/Blog/SidePageHeader";
 import SiteTemplate from "@/components/Templates/SiteTemplate/SiteTemplate";
 import type { TweetProfile } from "@/lib/tweets";
@@ -26,7 +25,7 @@ export default function TweetsTemplate({
 							Archived from @{profile.username} on Twitter
 						</p>
 					)}
-					{showIndexLink && <Link href="/tweets">All tweets</Link>}
+					{showIndexLink && <a href="/tweets">All tweets</a>}
 				</SidePageHeader>
 			}
 		>

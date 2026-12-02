@@ -5,11 +5,12 @@ const config = [
 	...nextCoreWebVitals,
 	...nextTypescript,
 	{
-		ignores: [".next/", "build/", "dist/"],
+		ignores: [".next/", ".astro/", "build/", "dist/"],
 	},
 	{
 		rules: {
 			"@next/next/no-html-link-for-pages": "off",
+			"@next/next/no-img-element": "off",
 		},
 	},
 ];
