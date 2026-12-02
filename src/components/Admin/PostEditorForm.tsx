@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { cx } from "@/components/cx";
 import AssetLibraryModal from "@/components/Admin/AssetLibrary/AssetLibraryModal";
@@ -328,11 +327,11 @@ export default function PostEditorForm({
 					/>
 					{coverAsset && (
 						<div className={styles.coverPreview}>
-							<Image
+							<img
 								src={coverAsset.url}
 								alt={coverAsset.alt}
-								fill
-								sizes="320px"
+								loading="lazy"
+								decoding="async"
 								className={styles.coverPreviewImage}
 							/>
 						</div>

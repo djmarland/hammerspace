@@ -8,7 +8,6 @@ import {
 	useTransition,
 } from "react";
 import { cx } from "@/components/cx";
-import Image from "next/image";
 import ConfirmDelete from "@/components/ConfirmDelete";
 import Modal from "@/components/Molecules/Modal/Modal";
 import { useToast } from "@/components/Molecules/Toast/ToastProvider";
@@ -170,11 +169,11 @@ export default function AssetLibraryModal({
 						<div key={asset.id} className={styles.item}>
 							{isImage(asset) ? (
 								<div className={styles.thumbnail}>
-									<Image
+									<img
 										src={asset.url}
 										alt={asset.alt}
-										fill
-										sizes="200px"
+										loading="lazy"
+										decoding="async"
 										className={styles.thumbnailImage}
 									/>
 								</div>

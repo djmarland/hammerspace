@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { TweetYearCount } from "@/lib/tweets";
 import styles from "./TweetYearList.module.css";
 
@@ -12,12 +11,12 @@ export default function TweetYearList({ years }: TweetYearListProps) {
 			<ul className={styles.list}>
 				{years.map(({ year, count }) => (
 					<li key={year}>
-						<Link href={`/tweets/${year}`} className={styles.link}>
+						<a href={`/tweets/${year}`} className={styles.link}>
 							<span>{year}</span>
 							<span className="piko-t-meta">
 								{count.toLocaleString("en-GB")}
 							</span>
-						</Link>
+						</a>
 					</li>
 				))}
 			</ul>

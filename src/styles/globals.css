@@ -1688,6 +1688,19 @@
 		navigation: auto;
 	}
 
+	/*
+	 * Named here rather than in SiteTemplate.module.css: CSS modules rename
+	 * custom idents such as view-transition-name, which would stop the global
+	 * ::view-transition-* rules below from matching.
+	 */
+	header[data-theme="dark"] > :first-child {
+		view-transition-name: site-header-content;
+	}
+
+	header[data-theme="dark"] + div {
+		view-transition-name: site-content;
+	}
+
 	@keyframes vt-slide-out-right {
 		from {
 			transform: translateX(0);

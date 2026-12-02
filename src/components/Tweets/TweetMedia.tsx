@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { TweetMedia as TweetMediaItem } from "@/lib/tweets";
 import { cx } from "@/components/cx";
 import styles from "./TweetMedia.module.css";
@@ -19,12 +18,13 @@ export default function TweetMedia({ media }: TweetMediaProps) {
 					case "photo":
 						return (
 							<a key={item.url} href={item.url} className={styles.item}>
-								<Image
+								<img
 									src={item.url}
 									alt="Photo attached to the tweet"
 									width={item.width}
 									height={item.height}
-									sizes="(max-width: 56rem) 100vw, 60vw"
+									loading="lazy"
+									decoding="async"
 								/>
 							</a>
 						);

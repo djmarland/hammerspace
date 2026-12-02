@@ -45,7 +45,6 @@ describe("renderMarkdown options stay valid", () => {
 	const variants = {
 		"headingOffset: 1": { headingOffset: 1 },
 		'headingLinkBase: "/posts/x"': { headingLinkBase: "/posts/x" },
-		optimizeImages: { optimizeImages: true },
 	};
 
 	for (const [name, options] of Object.entries(variants)) {

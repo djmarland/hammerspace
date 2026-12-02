@@ -1,0 +1,48 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Site from "../../components/Site";
+import PostCard from "@/components/Blog/PostCard";
+import SidePageHeader from "@/components/Blog/SidePageHeader";
+import PaginationNav from "@/components/PaginationNav";
+import { RssIcon } from "@/components/Icons/RssIcon.tsx";
+import { getPublicArchive } from "@/lib/posts";
+
+const archive = await getPublicArchive({
+	page: Astro.url.searchParams.get("page") ?? undefined,
+});
+const buildArchiveHref = (page: number) =>
+	page > 1 ? `/posts?page=${page}` : "/posts";
+
+Astro.response.headers.set(
+	"Cache-Control",
+	"public, max-age=60, stale-while-revalidate=600",
+);
+---
+
+<BaseLayout title="Archive | Hammerspace">
+	<Site pathname={Astro.url.pathname}>
+		<SidePageHeader slot="header" title="Archive">
+			<a href="/feed.xml" class="piko-icon-link">
+				<RssIcon />
+				RSS feed
+			</a>
+		</SidePageHeader>
+		<div class="piko-vstack">
+			<p>
+				Showing {archive.posts.length} of {archive.totalCount} posts.
+			</p>
+			<ol class="piko-vstack">
+				{archive.posts.map((post) => (
+					<li>
+						<PostCard post={post} />
+					</li>
+				))}
+			</ol>
+			<PaginationNav
+				page={archive.page}
+				totalPages={archive.totalPages}
+				buildHref={buildArchiveHref}
+			/>
+		</div>
+	</Site>
+</BaseLayout>

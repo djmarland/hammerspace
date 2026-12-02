@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cx } from "@/components/cx";
 import styles from "./Footer.module.css";
 import { RssIcon } from "@/components/Icons/RssIcon.tsx";
@@ -11,19 +10,19 @@ export default function Footer() {
 			<ul className={styles.matter}>
 				<li>&copy; 2011 - {new Date().getFullYear()} hammerspace.co.uk</li>
 				<li>
-					<Link href="/feed.xml" className="piko-icon-link">
+					<a href="/feed.xml" className="piko-icon-link">
 						<RssIcon />
 						RSS
-					</Link>
+					</a>
 				</li>
 				<li>
-					<Link href="/about">About me</Link>
+					<a href="/about">About me</a>
 				</li>
 				<li>
-					<Link href="/piko">Piko design system</Link>
+					<a href="/piko">Piko design system</a>
 				</li>
 				<li>
-					<Link href="/admin">Admin</Link>
+					<a href="/admin">Admin</a>
 				</li>
 				<li>
 					<ValidatorBadge siteUrl={site.url} />

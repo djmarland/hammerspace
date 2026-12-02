@@ -55,7 +55,7 @@ const POST_DOCUMENT_START =
 const POST_DOCUMENT_END = "</article></main></body></html>";
 
 export function validatePostContent(markdown: string) {
-	const rendered = renderMarkdown(markdown, { optimizeImages: true });
+	const rendered = renderMarkdown(markdown);
 	const start = POST_DOCUMENT_START.length;
 	return validate(`${POST_DOCUMENT_START}${rendered}${POST_DOCUMENT_END}`, [
 		start,
