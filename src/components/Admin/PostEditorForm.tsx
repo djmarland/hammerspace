@@ -23,6 +23,8 @@ export type PostFormActionState = {
 	message?: string;
 	/** Set when an update succeeded without leaving the page. */
 	saved?: boolean;
+	/** Where to send the browser after a successful create. */
+	redirectTo?: string;
 	htmlErrors?: HtmlValidationMessage[];
 } | null;
 
@@ -74,7 +76,7 @@ export default function PostEditorForm({
 		savedRef.current = true;
 		const result = await formAction(prevState, formData);
 		if (result?.errors || result?.message) savedRef.current = false;
-		if (result?.saved) clearDraft();
+		if (result?.saved || result?.redirectTo) clearDraft();
 		return result;
 	}, null);
 
@@ -174,6 +176,13 @@ export default function PostEditorForm({
 	);
 
 	const toast = useToast();
+
+	// Navigating from an effect lets the unsaved-changes warning, which stops
+	// once `state` replaces the edit, clean up first.
+	const redirectTo = state?.redirectTo;
+	useEffect(() => {
+		if (redirectTo) location.assign(redirectTo);
+	}, [redirectTo]);
 
 	useEffect(() => {
 		if (!state) return;
