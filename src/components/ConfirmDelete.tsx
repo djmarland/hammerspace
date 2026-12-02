@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef } from "react";
 import type { SyntheticEvent } from "react";
 import Modal from "@/components/Molecules/Modal/Modal";

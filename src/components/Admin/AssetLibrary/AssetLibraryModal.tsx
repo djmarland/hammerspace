@@ -1,5 +1,3 @@
-"use client";
-
 import {
 	useActionState,
 	useEffect,
@@ -16,7 +14,7 @@ import {
 	deleteAssetAction,
 	listAssetsAction,
 	updateAssetMetaAction,
-} from "@/lib/actions/asset-actions";
+} from "./asset-client";
 import type { AssetSummary } from "@/lib/assets";
 import styles from "./AssetLibraryModal.module.css";
 

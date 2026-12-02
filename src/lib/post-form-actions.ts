@@ -1,5 +1,3 @@
-import { revalidatePath } from "next/cache";
-import { getAdminSessionUser } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import {
 	formatSlugDateSuffix,
@@ -7,27 +5,6 @@ import {
 	parseDateTimeLocalAsDate,
 } from "@/lib/temporal";
 import type { PostFormValues, PublishFormValues } from "@/lib/post-form";
-
-export async function ensureAdminSession() {
-	return getAdminSessionUser();
-}
-
-/**
- * Revalidates every public/admin route that a post mutation can affect.
- * Slightly over-inclusive by design: it's safer to revalidate a path that
- * didn't strictly need it than to miss one and serve stale content.
- */
-function revalidatePostPaths(slugs: (string | null | undefined)[]) {
-	revalidatePath("/");
-	revalidatePath("/posts");
-	revalidatePath("/feed.xml");
-	revalidatePath("/admin/posts");
-	for (const slug of new Set(
-		slugs.filter((slug): slug is string => Boolean(slug)),
-	)) {
-		revalidatePath(`/posts/${slug}`);
-	}
-}
 
 export async function slugBelongsToDifferentPost(
 	slug: string,
@@ -57,10 +34,6 @@ function buildPostWriteData(values: PostFormValues) {
 }
 
 export async function createPostFromValues(values: PostFormValues) {
-	if (!(await ensureAdminSession())) {
-		throw new Error("Unauthorized");
-	}
-
 	const created = await prisma.post.create({
 		data: {
 			...buildPostWriteData(values),
@@ -72,8 +45,6 @@ export async function createPostFromValues(values: PostFormValues) {
 		},
 	});
 
-	revalidatePostPaths([created.slug]);
-
 	return created.id;
 }
 
@@ -81,10 +52,6 @@ export async function updatePostFromValues(
 	postId: string,
 	values: PostFormValues,
 ) {
-	if (!(await ensureAdminSession())) {
-		throw new Error("Unauthorized");
-	}
-
 	const existingPost = await prisma.post.findUnique({
 		where: { id: postId },
 		select: {
@@ -96,15 +63,10 @@ export async function updatePostFromValues(
 		throw new Error("That post no longer exists.");
 	}
 
-	const updated = await prisma.post.update({
+	await prisma.post.update({
 		where: { id: postId },
 		data: buildPostWriteData(values),
-		select: {
-			slug: true,
-		},
 	});
-
-	revalidatePostPaths([existingPost.slug, updated.slug]);
 }
 
 async function buildUniquePublishSlug(
@@ -134,10 +96,6 @@ export async function publishPostAction(
 	postId: string,
 	values: PublishFormValues,
 ) {
-	if (!(await ensureAdminSession())) {
-		throw new Error("Unauthorized");
-	}
-
 	const existingPost = await prisma.post.findUnique({
 		where: { id: postId },
 		select: {
@@ -160,16 +118,10 @@ export async function publishPostAction(
 		data: { publishedAt: publishDate, slug },
 	});
 
-	revalidatePostPaths([existingPost.slug, slug]);
-
 	return { slug };
 }
 
 export async function unpublishPostAction(postId: string) {
-	if (!(await ensureAdminSession())) {
-		throw new Error("Unauthorized");
-	}
-
 	const existingPost = await prisma.post.findUnique({
 		where: { id: postId },
 		select: {
@@ -185,15 +137,9 @@ export async function unpublishPostAction(postId: string) {
 		where: { id: postId },
 		data: { publishedAt: null },
 	});
-
-	revalidatePostPaths([existingPost.slug]);
 }
 
 export async function deletePostAction(id: string) {
-	if (!(await ensureAdminSession())) {
-		throw new Error("Unauthorized");
-	}
-
 	const existingPost = await prisma.post.findUnique({
 		where: { id },
 		select: {
@@ -205,6 +151,4 @@ export async function deletePostAction(id: string) {
 	}
 
 	await prisma.post.delete({ where: { id } });
-
-	revalidatePostPaths([existingPost.slug]);
 }

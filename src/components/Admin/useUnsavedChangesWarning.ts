@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 
 const MESSAGE = "You have unsaved changes. Are you sure you want to leave?";

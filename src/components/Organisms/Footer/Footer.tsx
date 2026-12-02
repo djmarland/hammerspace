@@ -4,7 +4,7 @@ import { RssIcon } from "@/components/Icons/RssIcon.tsx";
 import ValidatorBadge from "@/components/Atoms/ValidatorBadge/ValidatorBadge";
 import { site } from "@/lib/site";
 
-export default function Footer() {
+export default function Footer({ pathname }: { pathname: string }) {
 	return (
 		<footer className={cx(styles.footer)}>
 			<ul className={styles.matter}>
@@ -25,7 +25,7 @@ export default function Footer() {
 					<a href="/admin">Admin</a>
 				</li>
 				<li>
-					<ValidatorBadge siteUrl={site.url} />
+					<ValidatorBadge siteUrl={site.url} pathname={pathname} />
 				</li>
 			</ul>
 			<p>
@@ -43,6 +43,7 @@ export default function Footer() {
 					<a
 						href="https://www.legislation.gov.uk/ukpga/2025/18/section/112"
 						target="_blank"
+						rel="noreferrer"
 					>
 						DUAA
 					</a>{" "}
@@ -50,13 +51,18 @@ export default function Footer() {
 					<a
 						href="https://digital-strategy.ec.europa.eu/en/faqs/digital-package"
 						target="_blank"
+						rel="noreferrer"
 					>
 						EU Digital Omnibus Package
 					</a>
 					). <br />
 					This site is proxied via Cloudflare, which may collect some
 					information about your visit. See{" "}
-					<a href="https://www.cloudflare.com/privacypolicy/" target="_blank">
+					<a
+						href="https://www.cloudflare.com/privacypolicy/"
+						target="_blank"
+						rel="noreferrer"
+					>
 						Cloudflare&apos;s privacy policy
 					</a>
 					.

@@ -1,5 +1,3 @@
-"use client";
-
 import { useActionState, useEffect, useRef, useState } from "react";
 import { cx } from "@/components/cx";
 import AssetLibraryModal from "@/components/Admin/AssetLibrary/AssetLibraryModal";

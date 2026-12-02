@@ -1,5 +1,5 @@
 import { cx } from "@/components/cx.ts";
-import { FC, HTMLAttributes } from "react";
+import type { FC, HTMLAttributes } from "react";
 
 export const CloseIcon: FC<HTMLAttributes<SVGElement>> = ({ className }) => (
 	<svg

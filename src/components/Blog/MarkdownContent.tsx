@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { renderMarkdown } from "@/lib/markdown";
 import { cx } from "@/components/cx";

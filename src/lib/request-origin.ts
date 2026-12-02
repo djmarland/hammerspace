@@ -4,11 +4,9 @@ export function expectedOrigin(
 	requestUrl: string | URL,
 	publicUrl: string | undefined,
 ): string {
-	try {
-		if (publicUrl) {
-			return new URL(publicUrl).origin;
-		}
-	} catch {}
+	if (publicUrl && URL.canParse(publicUrl)) {
+		return new URL(publicUrl).origin;
+	}
 	return new URL(requestUrl).origin;
 }
 

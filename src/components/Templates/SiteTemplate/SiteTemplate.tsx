@@ -3,6 +3,7 @@ import Footer from "@/components/Organisms/Footer/Footer";
 import styles from "./SiteTemplate.module.css";
 
 interface SiteTemplateProps {
+	pathname: string;
 	children?: ReactNode;
 	header?: ReactNode;
 	// Decorative layer rendered behind the top of the content column.
@@ -10,6 +11,7 @@ interface SiteTemplateProps {
 }
 
 export default function SiteTemplate({
+	pathname,
 	children,
 	header,
 	backdrop,
@@ -22,7 +24,7 @@ export default function SiteTemplate({
 			<div className={styles.contentColumn}>
 				{backdrop}
 				<main className="piko-vstack--large">{children}</main>
-				<Footer />
+				<Footer pathname={pathname} />
 			</div>
 		</div>
 	);

@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { SelectedAsset } from "@/components/Admin/AssetLibrary/AssetLibraryModal";
 

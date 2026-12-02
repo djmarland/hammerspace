@@ -1,7 +1,4 @@
-"use client";
-
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
 	isWebAuthnSupported,
 	startRegistration,
@@ -13,8 +10,6 @@ interface PasskeySetupProps {
 }
 
 export default function PasskeySetup({ hasPasskey }: PasskeySetupProps) {
-	const router = useRouter();
-
 	const [supported, setSupported] = useState(false);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
@@ -34,7 +29,7 @@ export default function PasskeySetup({ hasPasskey }: PasskeySetupProps) {
 			const credential = await startRegistration();
 			await verifyRegistration(credential);
 			setCompleted(true);
-			router.push("/admin");
+			location.assign("/admin");
 		} catch (err) {
 			setError(
 				err instanceof Error ? err.message : "Failed to register passkey",
