@@ -2,6 +2,8 @@ import Link from "next/link";
 import { cx } from "@/components/cx";
 import styles from "./Footer.module.css";
 import { RssIcon } from "@/components/Icons/RssIcon.tsx";
+import ValidatorBadge from "@/components/Atoms/ValidatorBadge/ValidatorBadge";
+import { site } from "@/lib/site";
 
 export default function Footer() {
 	return (
@@ -22,6 +24,9 @@ export default function Footer() {
 				</li>
 				<li>
 					<Link href="/admin">Admin</Link>
+				</li>
+				<li>
+					<ValidatorBadge siteUrl={site.url} />
 				</li>
 			</ul>
 			<p>

@@ -25,4 +25,43 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
+
+  pages:
+    runs-on: ubuntu-latest
+    env:
+      # A real database, migrated and seeded with the kitchen-sink post, so
+      # the crawl validates the pages as they render with content.
+      DATABASE_PATH: /tmp/hammerspace-pages.db
+      AUTH_JWT_SECRET: ci-only-not-a-secret
+      PUBLIC_ASSETS_URL: https://assets.hammerspace.co.uk/uploaded
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+      - run: npm run generate
+      - run: npx prisma migrate deploy
+      - run: node --import tsx scripts/seed-validation-fixtures.ts
+      - run: npm run build
+
+      - name: Start the app
+        run: |
+          npm start > "$RUNNER_TEMP/next.log" 2>&1 &
+          for attempt in $(seq 60); do
+            curl -s -o /dev/null http://localhost:3000/ && exit 0
+            sleep 1
+          done
+          echo "The app didn't start listening on port 3000" >&2
+          exit 1
+
+      - run: npm run test:pages
+
+      - name: Show the app log
+        if: failure()
+        run: cat "$RUNNER_TEMP/next.log"

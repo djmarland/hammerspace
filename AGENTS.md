@@ -22,10 +22,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Building and checks
 
 - CI builds with a dummy `DATABASE_PATH` that has no tables. Any page that reads Prisma must be `export const dynamic = "force-dynamic"`, not `revalidate`, or the build fails while prerendering.
-- Before committing: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run build` (Prettier uses tabs). Hooks: pre-commit runs `lint-staged`; pre-push runs typecheck and lint. CI runs all four on pull requests.
+- Before committing: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (Prettier uses tabs). Hooks: pre-commit runs `lint-staged`; pre-push runs typecheck, lint and `npm test`. CI runs all five on pull requests, plus a `pages` job that builds against a seeded database and validates every crawled page's HTML.
 
 ## Running locally
 
 - The app runs in Docker, never directly on the host. From a fresh checkout: `cp .env.example .env.local`, then `docker compose up --build`. The app is at http://localhost:3000 and nginx at http://localhost. Do not run `npm run dev` on the host: the container has Linux builds of native modules such as `better-sqlite3`, plus the nginx proxy and the uploads volume.
 - Run npm scripts inside the container, e.g. `docker compose exec node npm run db:push`.
+- `docker compose exec node npm test` runs the unit tests. `docker compose exec node npm run test:pages` crawls the running dev server and validates each page's HTML with html-validate; `node --import tsx scripts/seed-validation-fixtures.ts` adds the kitchen-sink post it expects.
 - For design changes, check the homepage, `/posts` and a post page in light and dark mode, and at a narrow (stacked, below 56rem) width.

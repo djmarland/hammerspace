@@ -67,11 +67,14 @@ export async function createPostFromValues(values: PostFormValues) {
 			publishedAt: null,
 		},
 		select: {
+			id: true,
 			slug: true,
 		},
 	});
 
 	revalidatePostPaths([created.slug]);
+
+	return created.id;
 }
 
 export async function updatePostFromValues(

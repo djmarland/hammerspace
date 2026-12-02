@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { getAdminSessionUser } from "@/lib/admin-auth";
 import { createPostAction } from "@/lib/actions/post-actions";
+import { validatePostContent } from "@/lib/html-validation";
 import type { PostFormActionState } from "@/components/Admin/PostEditorForm";
 import {
 	errorMessage,
@@ -31,11 +32,14 @@ export async function createPostFormAction(
 		return { errors: fieldErrorsFrom(parsed.error) };
 	}
 
+	const htmlErrors = await validatePostContent(parsed.data.content);
+
+	let postId: string;
 	try {
-		await createPostAction(parsed.data);
+		postId = await createPostAction(parsed.data);
 	} catch (error) {
 		return { message: errorMessage(error, "Failed to create post.") };
 	}
 
-	redirect("/admin/posts");
+	redirect(htmlErrors.length ? `/admin/posts/${postId}/edit` : "/admin/posts");
 }

@@ -767,12 +767,6 @@ export default function PikoPage() {
 								<td>Table head td</td>
 							</tr>
 						</thead>
-						<tfoot>
-							<tr>
-								<th>Table foot th</th>
-								<td>Table foot td</td>
-							</tr>
-						</tfoot>
 						<tbody>
 							<tr>
 								<th>Table body th</th>
@@ -783,6 +777,12 @@ export default function PikoPage() {
 								<td>Table body td</td>
 							</tr>
 						</tbody>
+						<tfoot>
+							<tr>
+								<th>Table foot th</th>
+								<td>Table foot td</td>
+							</tr>
+						</tfoot>
 					</table>
 					<form action="#">
 						<fieldset>

@@ -7,6 +7,8 @@ import AssetLibraryModal from "@/components/Admin/AssetLibrary/AssetLibraryModal
 import type { SelectedAsset } from "@/components/Admin/AssetLibrary/AssetLibraryModal";
 import MarkdownContent from "@/components/Blog/MarkdownContent";
 import { useToast } from "@/components/Molecules/Toast/ToastProvider";
+import type { HtmlValidationMessage } from "@/lib/html-validation";
+import HtmlValidationErrors from "./HtmlValidationErrors";
 import type { PostFormValues } from "@/lib/post-form";
 import { usePostDraft } from "./usePostDraft";
 import { useUnsavedChangesWarning } from "./useUnsavedChangesWarning";
@@ -22,6 +24,7 @@ export type PostFormActionState = {
 	message?: string;
 	/** Set when an update succeeded without leaving the page. */
 	saved?: boolean;
+	htmlErrors?: HtmlValidationMessage[];
 } | null;
 
 interface PostEditorFormProps {
@@ -35,6 +38,8 @@ interface PostEditorFormProps {
 	/** localStorage key under which the work-in-progress draft is kept. */
 	draftKey: string;
 	mode: "create" | "edit";
+	isPublished?: boolean;
+	initialHtmlErrors?: HtmlValidationMessage[];
 }
 
 const PREVIEW_DELAY_MS = 250;
@@ -50,6 +55,8 @@ export default function PostEditorForm({
 	initialValues,
 	initialCoverAsset,
 	draftKey,
+	isPublished = false,
+	initialHtmlErrors,
 }: PostEditorFormProps) {
 	// Set while a submit is in flight or has succeeded; cleared by any edit.
 	// Create redirects away on success without ever returning a result, so
@@ -171,7 +178,9 @@ export default function PostEditorForm({
 
 	useEffect(() => {
 		if (!state) return;
-		if (state.saved) {
+		if (state.saved && state.htmlErrors?.length) {
+			toast.error("Post saved, but its HTML has errors.");
+		} else if (state.saved) {
 			toast.success("Post saved");
 		} else if (state.message) {
 			toast.error(state.message);
@@ -280,6 +289,10 @@ export default function PostEditorForm({
 				{state?.errors?.content && (
 					<p className={styles.fieldError}>{state.errors.content[0]}</p>
 				)}
+				<HtmlValidationErrors
+					errors={state?.htmlErrors ?? initialHtmlErrors}
+					blocks={isPublished ? "save" : undefined}
+				/>
 				<div className={styles.editorGrid}>
 					<textarea
 						id="content"

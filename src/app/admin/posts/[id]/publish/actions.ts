@@ -6,10 +6,15 @@ import { getPostById } from "@/lib/posts";
 import { slugBelongsToDifferentPost } from "@/lib/post-form-actions";
 import { publishPostAction } from "@/lib/actions/post-actions";
 import { publishSchema } from "@/lib/post-form";
+import {
+	validatePostContent,
+	type HtmlValidationMessage,
+} from "@/lib/html-validation";
 
 export type PublishFormActionState = {
 	errors?: Record<string, string[]>;
 	message?: string;
+	htmlErrors?: HtmlValidationMessage[];
 } | null;
 
 function getString(formData: FormData, key: string): string {
@@ -63,6 +68,14 @@ export async function publishPostFormAction(
 		(await slugBelongsToDifferentPost(parsed.data.slug, postId))
 	) {
 		return { errors: { slug: ["This slug is already in use."] } };
+	}
+
+	const htmlErrors = await validatePostContent(post.content);
+	if (htmlErrors.length) {
+		return {
+			htmlErrors,
+			message: "This post can't be published until its HTML is valid.",
+		};
 	}
 
 	try {

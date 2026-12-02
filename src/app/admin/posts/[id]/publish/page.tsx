@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getAdminSessionUser } from "@/lib/admin-auth";
 import { getPostById } from "@/lib/posts";
 import { formatDateTimeLocalValue } from "@/lib/temporal";
+import { validatePostContent } from "@/lib/html-validation";
 import PublishForm from "./PublishForm";
 import { publishPostFormAction } from "./actions";
 
@@ -32,6 +33,8 @@ export default async function PublishPostPage({
 		redirect("/admin/posts");
 	}
 
+	const initialHtmlErrors = await validatePostContent(post.content);
+
 	const initialPublishedAt = post.publishedAt
 		? formatDateTimeLocalValue(new Date(post.publishedAt))
 		: formatDateTimeLocalValue(new Date());
@@ -52,6 +55,7 @@ export default async function PublishPostPage({
 				initialSlug={post.slug}
 				initialPublishedAt={initialPublishedAt}
 				isFirstPublish={!post.publishedAt}
+				initialHtmlErrors={initialHtmlErrors}
 			/>
 		</div>
 	);

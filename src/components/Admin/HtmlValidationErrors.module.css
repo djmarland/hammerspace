@@ -1,0 +1,10 @@
+.rule {
+	font-size: var(--piko-t-small);
+}
+
+.excerpt {
+	display: block;
+	margin-block-start: var(--piko-unit-quarter);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}

@@ -26,7 +26,7 @@ export default async function HomePage() {
 	return (
 		<SiteTemplate
 			header={
-				<header className={styles.hero}>
+				<div className={styles.hero}>
 					<h1 className={styles.logo}>
 						<Logo />
 					</h1>
@@ -46,7 +46,7 @@ export default async function HomePage() {
 							RSS feed
 						</a>
 					</nav>
-				</header>
+				</div>
 			}
 		>
 			<div className="piko-vstack">
