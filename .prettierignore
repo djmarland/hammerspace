@@ -1,5 +1,4 @@
 # Ignore generated and dependency artifacts:
-.next
 .astro
 dist
 node_modules
