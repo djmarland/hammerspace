@@ -118,12 +118,11 @@ export const server = {
 			}
 
 			try {
-				await updatePostFromValues(postId, parsed.data);
+				const updatedAt = await updatePostFromValues(postId, parsed.data);
+				return { saved: true, htmlErrors, updatedAt: updatedAt.toISOString() };
 			} catch (error) {
 				return { message: errorMessage(error, "Failed to update post.") };
 			}
-
-			return { saved: true, htmlErrors };
 		},
 	}),
 

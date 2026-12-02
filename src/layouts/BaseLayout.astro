@@ -8,6 +8,7 @@ interface Props {
 	description?: string;
 	canonicalPath?: string;
 	noindex?: boolean;
+	viewTransitions?: boolean;
 	article?: {
 		title: string;
 		publishedTime?: string;
@@ -20,6 +21,7 @@ const {
 	description = site.description,
 	canonicalPath,
 	noindex = false,
+	viewTransitions = true,
 	article,
 } = Astro.props;
 const canonical = canonicalPath ? absoluteUrl(canonicalPath) : undefined;
@@ -91,6 +93,11 @@ const canonical = canonicalPath ? absoluteUrl(canonicalPath) : undefined;
 			href="https://cdn.jsdelivr.net/npm/microlighter@2.1.0/dist/themes/github.css"
 		/>
 		<link rel="stylesheet" href="/hue.css" />
+		{viewTransitions && <style is:inline>
+			@view-transition {
+				navigation: auto;
+			}
+		</style>}
 		<slot name="head" />
 	</head>
 	<body data-syntax-theme="github">

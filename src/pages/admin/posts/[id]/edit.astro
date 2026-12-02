@@ -31,15 +31,13 @@ const failure = [
 	Astro.getActionResult(actions.unpublishPost)?.data,
 ].find((outcome) => outcome && !outcome.ok);
 
-function formatDateTime(date: Date) {
-	return new Date(date).toLocaleDateString("en-US", {
-		year: "numeric",
-		month: "short",
-		day: "numeric",
-		hour: "2-digit",
-		minute: "2-digit",
-	});
-}
+const dateTimeFormat = new Intl.DateTimeFormat("en-US", {
+	year: "numeric",
+	month: "short",
+	day: "numeric",
+	hour: "2-digit",
+	minute: "2-digit",
+});
 
 const isPublished = Boolean(post.publishedAt);
 const unpublishUrl = actions.unpublishPost.toString();
@@ -53,17 +51,23 @@ const deleteUrl = actions.deletePost.toString();
 			<dl>
 				<dt>Created:</dt>
 				<dd>
-					<time>{formatDateTime(post.createdAt)}</time>
+					<time datetime={post.createdAt.toISOString()}>
+						{dateTimeFormat.format(post.createdAt)}
+					</time>
 				</dd>
 				<dt>Updated:</dt>
 				<dd>
-					<time>{formatDateTime(post.updatedAt)}</time>
+					<time data-updated datetime={post.updatedAt.toISOString()}>
+						{dateTimeFormat.format(post.updatedAt)}
+					</time>
 				</dd>
 				{post.publishedAt && (
 					<>
 						<dt>Published:</dt>
 						<dd>
-							<time>{formatDateTime(post.publishedAt)}</time>
+							<time datetime={post.publishedAt.toISOString()}>
+								{dateTimeFormat.format(post.publishedAt)}
+							</time>
 						</dd>
 					</>
 				)}
@@ -125,3 +129,22 @@ const deleteUrl = actions.deletePost.toString();
 		</section>
 	</div>
 </AdminLayout>
+
+<script>
+	const format = new Intl.DateTimeFormat("en-US", {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
+	});
+
+	document.addEventListener("post-saved", (event) => {
+		const { updatedAt } = (event as CustomEvent<{ updatedAt: string }>).detail;
+		const element =
+			document.querySelector<HTMLTimeElement>("time[data-updated]");
+		if (!element) return;
+		element.dateTime = updatedAt;
+		element.textContent = format.format(new Date(updatedAt));
+	});
+</script>

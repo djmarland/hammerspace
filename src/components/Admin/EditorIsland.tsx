@@ -36,7 +36,15 @@ export default function EditorIsland({
 			const { data, error } = postId
 				? await actions.updatePost(formData)
 				: await actions.createPost(formData);
-			return error ? { message: error.message } : data;
+			if (error) return { message: error.message };
+			if (data?.updatedAt) {
+				document.dispatchEvent(
+					new CustomEvent("post-saved", {
+						detail: { updatedAt: data.updatedAt },
+					}),
+				);
+			}
+			return data;
 		},
 		[postId],
 	);

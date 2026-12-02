@@ -1684,10 +1684,6 @@
 @layer app {
 	/* App-specific code */
 
-	@view-transition {
-		navigation: auto;
-	}
-
 	/*
 	 * Named here rather than in SiteTemplate.module.css: CSS modules rename
 	 * custom idents such as view-transition-name, which would stop the global

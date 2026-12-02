@@ -12,7 +12,7 @@ const { title } = Astro.props;
 Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
-<BaseLayout title={title}>
+<BaseLayout title={title} viewTransitions={false}>
 	<noscript slot="head">
 		<style>
 			[data-js-only] {

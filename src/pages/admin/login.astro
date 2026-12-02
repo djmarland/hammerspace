@@ -20,7 +20,7 @@ const hasToken = Boolean(token && userId);
 Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
-<BaseLayout title="Admin Login">
+<BaseLayout title="Admin Login" viewTransitions={false}>
 	<div class={shellStyles.adminShell}>
 		<header class={mastheadStyles.masthead}>
 			<div class={`piko-page-container ${mastheadStyles.masthead__container}`}>

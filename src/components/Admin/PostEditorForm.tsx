@@ -21,6 +21,8 @@ export type PostFormActionState = {
 	message?: string;
 	/** Set when an update succeeded without leaving the page. */
 	saved?: boolean;
+	/** ISO timestamp of the save, for pages that display it. */
+	updatedAt?: string;
 	/** Where to send the browser after a successful create. */
 	redirectTo?: string;
 	htmlErrors?: HtmlValidationMessage[];

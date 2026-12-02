@@ -54,19 +54,19 @@ export async function updatePostFromValues(
 ) {
 	const existingPost = await prisma.post.findUnique({
 		where: { id: postId },
-		select: {
-			id: true,
-			slug: true,
-		},
+		select: { id: true },
 	});
 	if (!existingPost) {
 		throw new Error("That post no longer exists.");
 	}
 
-	await prisma.post.update({
+	const updated = await prisma.post.update({
 		where: { id: postId },
 		data: buildPostWriteData(values),
+		select: { updatedAt: true },
 	});
+
+	return updated.updatedAt;
 }
 
 async function buildUniquePublishSlug(
