@@ -1,0 +1,18 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import EditorIsland from "../../../components/admin/EditorIsland";
+import { getAdminSessionUser } from "@/lib/admin-auth";
+
+if (!(await getAdminSessionUser())) {
+	return Astro.redirect("/admin/login");
+}
+---
+
+<AdminLayout title="Create New Post">
+	<div class="piko-vstack">
+		<div class="piko-page-container">
+			<h1 class="piko-t-h1">Create New Post</h1>
+		</div>
+		<EditorIsland client:load submitLabel="Create Post" />
+	</div>
+</AdminLayout>

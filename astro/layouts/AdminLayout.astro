@@ -1,0 +1,27 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import MastheadIsland from "../components/admin/MastheadIsland";
+import styles from "@/app/admin/layout.module.css";
+
+interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<BaseLayout title={title}>
+	<noscript slot="head">
+		<style>
+			[data-js-only] {
+				display: none;
+			}
+		</style>
+	</noscript>
+	<div class={styles.adminShell}>
+		<MastheadIsland client:load isAuthenticated />
+		<slot />
+	</div>
+</BaseLayout>

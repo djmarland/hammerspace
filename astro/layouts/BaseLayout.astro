@@ -84,6 +84,7 @@ const canonical = canonicalPath ? absoluteUrl(canonicalPath) : undefined;
 			href="https://cdn.jsdelivr.net/npm/microlighter@2.1.0/dist/themes/github.css"
 		/>
 		<link rel="stylesheet" href="/hue.css" />
+		<slot name="head" />
 	</head>
 	<body data-syntax-theme="github">
 		<slot />
