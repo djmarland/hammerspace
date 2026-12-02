@@ -13,6 +13,7 @@ export default defineConfig({
 	adapter: node({ mode: "standalone" }),
 	integrations: [react()],
 	server: { host: true, port: 4321 },
+	security: { checkOrigin: false },
 	vite: {
 		css: {
 			transformer: "lightningcss",
@@ -24,6 +25,10 @@ export default defineConfig({
 		resolve: {
 			alias: [
 				{ find: /^@\/(.*)$/, replacement: `${fromRoot("./src")}/$1` },
+				{
+					find: /^next\/headers$/,
+					replacement: fromRoot("./astro/shims/next-headers.ts"),
+				},
 				{
 					find: /^next\/navigation$/,
 					replacement: fromRoot("./astro/shims/next-navigation.ts"),
