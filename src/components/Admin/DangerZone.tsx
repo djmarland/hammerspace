@@ -19,7 +19,7 @@ export default function DangerZone({
 		<>
 			{isPublished && (
 				<div data-state="warning" className="piko-state__box  piko-vstack">
-					<h2 className="piko-t-h2">Unpublish Post</h2>
+					<h2 className="piko-t-h4">Unpublish Post</h2>
 					<p>
 						Move this post back to Draft. It will no longer be visible on the
 						public site.
@@ -34,7 +34,7 @@ export default function DangerZone({
 			)}
 
 			<div data-state="error" className="piko-state__box piko-vstack">
-				<h2 className="piko-t-h2">Delete Post</h2>
+				<h2 className="piko-t-h4">Delete Post</h2>
 				<p>These actions are permanent and cannot be undone.</p>
 				<ConfirmDelete
 					deleteAction={deleteUrl}

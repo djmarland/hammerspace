@@ -142,10 +142,12 @@ export default function PostEditorForm({
 		setDraftResolved(true);
 	}
 
-	// Editing instead of answering the prompt discards the old draft; the
-	// edits are then stored as the new one.
+	// Editing instead of answering the prompt discards the old draft and
+	// settles the prompt for good, so the autosaved edits are never offered
+	// back as a draft.
 	function handleEdit() {
-		if (pendingDraft) discardDraft();
+		if (pendingDraft) clearDraft();
+		setDraftResolved(true);
 		markDirty();
 	}
 
@@ -207,7 +209,7 @@ export default function PostEditorForm({
 						role="region"
 						aria-label="Unsaved draft"
 					>
-						<h2 className="piko-t-h2">Unsaved draft found</h2>
+						<h2 className="piko-t-h4">Unsaved draft found</h2>
 						<p>
 							You have unsaved work from{" "}
 							{new Date(pendingDraft.savedAt).toLocaleString()}. Would you like
