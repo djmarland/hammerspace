@@ -23,3 +23,14 @@
 .dialogContent label {
 	font-weight: 600;
 }
+
+.speedField {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--piko-unit);
+
+	input {
+		inline-size: 10ch;
+	}
+}

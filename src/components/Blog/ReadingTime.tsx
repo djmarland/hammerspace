@@ -254,15 +254,17 @@ export default function ReadingTime({
 					}
 				>
 					<div className={styles.dialogContent}>
-						<label htmlFor="reading-speed">Words read per minute</label>
-						<input
-							id="reading-speed"
-							type="number"
-							min={1}
-							step={1}
-							value={wordsPerMinute}
-							onChange={updateWordsPerMinute}
-						/>
+						<div className={styles.speedField}>
+							<label htmlFor="reading-speed">Words read per minute</label>
+							<input
+								id="reading-speed"
+								type="number"
+								min={1}
+								step={1}
+								value={wordsPerMinute}
+								onChange={updateWordsPerMinute}
+							/>
+						</div>
 						{timerState.isRunning ? (
 							<p className={styles.timerStatus}>
 								Timer running: {formatDuration(liveElapsedMs)}
