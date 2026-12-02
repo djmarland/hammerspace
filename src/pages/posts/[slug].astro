@@ -1,0 +1,91 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteTemplate from "@/components/Templates/SiteTemplate/SiteTemplate";
+import CoverBackdrop from "@/components/Blog/CoverBackdrop";
+import PostBody from "@/components/Blog/PostBody";
+import SidePageHeader from "@/components/Blog/SidePageHeader";
+import ReadingTime from "@/components/Blog/ReadingTime.astro";
+import { PostNavigatorLinks } from "@/components/Organisms/PostNavigator/PostNavigator.tsx";
+import { PublicationDate } from "@/components/Atoms/PublicationDate.tsx";
+import { isPostPublic } from "@/lib/blog";
+import { getNextPost, getPostBySlug, getPreviousPost } from "@/lib/posts";
+import { socialImageUrl } from "@/lib/social-image";
+import styles from "@/styles/pages/post.module.css";
+
+const post = await getPostBySlug(Astro.params.slug!);
+if (!post) {
+	return Astro.rewrite("/404");
+}
+
+const [nextPost, previousPost] = await Promise.all([
+	getNextPost(post),
+	getPreviousPost(post),
+]);
+
+const scheduledFor =
+	post.status !== "DRAFT" && post.publishedAt && !isPostPublic(post.publishedAt)
+		? new Date(post.publishedAt).toLocaleDateString("en-US", {
+				year: "numeric",
+				month: "short",
+				day: "numeric",
+				hour: "2-digit",
+				minute: "2-digit",
+				hour12: false,
+			})
+		: null;
+
+Astro.response.headers.set(
+	"Cache-Control",
+	"public, max-age=60, stale-while-revalidate=600",
+);
+---
+
+<BaseLayout
+	title={`${post.title} | Hammerspace`}
+	description={post.summary}
+	canonicalPath={`/posts/${post.slug}`}
+	article={{
+		title: post.title,
+		publishedTime: post.publishedAt?.toISOString(),
+		image: post.coverAsset
+			? {
+					url: socialImageUrl(post.coverAsset.url),
+					alt: post.coverAsset.alt || post.title,
+				}
+			: undefined,
+	}}
+>
+	<SiteTemplate pathname={Astro.url.pathname}>
+		{post.coverAsset && (
+			<CoverBackdrop slot="backdrop" coverAsset={post.coverAsset} />
+		)}
+		<SidePageHeader slot="header" title={post.title}>
+			<div class={styles.metaRow}>
+				<div class={styles.meta}>
+					By <b>David Marland</b>
+					<br />
+					<PublicationDate date={post.publishedAt} /> ·{" "}
+					<ReadingTime wordCount={post.wordCount} />
+				</div>
+			</div>
+		</SidePageHeader>
+
+		{post.status === "DRAFT" ? (
+			<div data-state="warning" class="piko-state__box">
+				<p>This post is a DRAFT. This is not the final URL for sharing.</p>
+			</div>
+		) : (
+			scheduledFor && (
+				<div data-state="info" class="piko-state__box">
+					<p>This post is scheduled for publication at {scheduledFor}</p>
+				</div>
+			)
+		)}
+
+		<article aria-label={post.title} data-wordcount={post.wordCount}>
+			<PostBody post={post} />
+		</article>
+		<hr />
+		<PostNavigatorLinks nextPost={nextPost} previousPost={previousPost} />
+	</SiteTemplate>
+</BaseLayout>

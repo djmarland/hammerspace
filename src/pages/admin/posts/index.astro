@@ -1,0 +1,73 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import AdminPostCard from "@/components/Admin/AdminPostCard";
+import PaginationNav from "@/components/PaginationNav";
+import { getSessionUser } from "@/lib/session";
+import { getAllPostsForAdmin } from "@/lib/posts";
+import styles from "@/styles/pages/admin-posts.module.css";
+
+if (!(await getSessionUser(Astro.cookies))) {
+	return Astro.redirect("/admin/login");
+}
+
+const query = Astro.url.searchParams.get("query") ?? "";
+const page = Astro.url.searchParams.get("page") ?? "1";
+const result = await getAllPostsForAdmin({ query, page });
+
+function buildHref(targetPage: number) {
+	const params = new URLSearchParams();
+	if (result.filters.query) {
+		params.set("query", result.filters.query);
+	}
+	params.set("page", String(targetPage));
+	return `/admin/posts?${params.toString()}`;
+}
+---
+
+<AdminLayout title="Manage Posts">
+	<div class="piko-page-container piko-vstack">
+		<h1 class="piko-t-h1">Manage Posts</h1>
+
+		<form method="GET" class="piko-hstack">
+			<label class="piko-hidden" for="query">
+				Search
+			</label>
+			<input
+				id="query"
+				type="text"
+				name="query"
+				placeholder="Search posts..."
+				value={result.filters.query}
+			/>
+			<button type="submit">Search</button>
+		</form>
+
+		<hr />
+
+		<p>
+			Showing {result.posts.length} of {result.totalCount} posts
+			{result.filters.query ? ` matching "${result.filters.query}"` : ""}
+		</p>
+
+		{result.posts.length === 0 ? (
+			<p>
+				No posts found.{" "}
+				{result.filters.query ? "Try adjusting your search." : ""}
+			</p>
+		) : (
+			<>
+				<div class={styles.cards}>
+					{result.posts.map((post) => (
+						<AdminPostCard post={post} headingLevel="h2" />
+					))}
+				</div>
+
+				<PaginationNav
+					page={result.page}
+					totalPages={result.totalPages}
+					buildHref={buildHref}
+				/>
+			</>
+		)}
+	</div>
+</AdminLayout>
