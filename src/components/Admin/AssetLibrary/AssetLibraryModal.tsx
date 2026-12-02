@@ -1,5 +1,3 @@
-"use client";
-
 import {
 	useActionState,
 	useEffect,
@@ -8,7 +6,6 @@ import {
 	useTransition,
 } from "react";
 import { cx } from "@/components/cx";
-import Image from "next/image";
 import ConfirmDelete from "@/components/ConfirmDelete";
 import Modal from "@/components/Molecules/Modal/Modal";
 import { useToast } from "@/components/Molecules/Toast/ToastProvider";
@@ -17,7 +14,7 @@ import {
 	deleteAssetAction,
 	listAssetsAction,
 	updateAssetMetaAction,
-} from "@/lib/actions/asset-actions";
+} from "./asset-client";
 import type { AssetSummary } from "@/lib/assets";
 import styles from "./AssetLibraryModal.module.css";
 
@@ -170,11 +167,11 @@ export default function AssetLibraryModal({
 						<div key={asset.id} className={styles.item}>
 							{isImage(asset) ? (
 								<div className={styles.thumbnail}>
-									<Image
+									<img
 										src={asset.url}
 										alt={asset.alt}
-										fill
-										sizes="200px"
+										loading="lazy"
+										decoding="async"
 										className={styles.thumbnailImage}
 									/>
 								</div>

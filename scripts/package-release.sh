@@ -9,19 +9,13 @@ fi
 release_name="$1"
 output_dir="$2"
 
-rm -rf "$output_dir"
-mkdir -p "$output_dir"
-
-standalone_dir=".next/standalone"
-static_dir=".next/static"
-
-if [[ ! -d "$standalone_dir" ]]; then
-	echo "Standalone build output not found at $standalone_dir. Run npm run build first." >&2
+if [[ ! -f dist/server/entry.mjs ]]; then
+	echo "Astro build output not found at dist/server/entry.mjs. Run npm run build first." >&2
 	exit 1
 fi
 
-if [[ ! -d "$static_dir" ]]; then
-	echo "Static build output not found at $static_dir. Run npm run build first." >&2
+if [[ ! -d dist/client ]]; then
+	echo "Astro client build output not found at dist/client. Run npm run build first." >&2
 	exit 1
 fi
 
@@ -30,38 +24,24 @@ if [[ ! -d node_modules ]]; then
 	exit 1
 fi
 
-# `next build` with `output: "standalone"` produces a self-contained
-# .next/standalone/ (server.js plus its own pruned node_modules), but it
-# deliberately does NOT copy in .next/static/ (JS/CSS assets) or the
-# top-level public/ directory — Next.js expects those to be copied in by
-# hand. This is documented, not a bug:
-# https://nextjs.org/docs/app/api-reference/config/next-config-js/output
-mkdir -p "$standalone_dir/.next/static"
-cp -R "$static_dir/." "$standalone_dir/.next/static/"
-mkdir -p "$standalone_dir/public"
-if [[ -d public ]]; then
-	cp -R public/. "$standalone_dir/public/"
-fi
+rm -rf "$output_dir"
+mkdir -p "$output_dir"
 
-# Ship the now-complete standalone server as "standalone/" at the release
-# root. deploy/pm2/ecosystem.*.config.cjs and scripts/vps-install.sh /
-# vps-first-install.sh expect it there (cwd = <install-dir>/standalone,
-# script = server.js).
-cp -R "$standalone_dir" "$output_dir/standalone"
+# `astro build` produces dist/server (the Node server, entry.mjs) and
+# dist/client (static assets, including everything copied from public/). The
+# server finds dist/client relative to itself, so dist/ ships as-is.
+cp -R dist "$output_dir/dist"
 
 cp -R prisma "$output_dir/prisma"
 cp package.json package-lock.json "$output_dir/"
 cp prisma.config.ts "$output_dir/"
 
-# .next/standalone/node_modules is self-contained for *running the app*
-# (Next's file tracer copies in exactly what server.js requires at
-# runtime), but it does not include the `prisma` CLI package, since that's
-# invoked separately on the VPS (`npx prisma migrate deploy` in
-# scripts/vps-install.sh / vps-first-install.sh) rather than required by
-# server.js. Ship a second, separate node_modules at the release root — the
-# pruned production node_modules produced by `npm ci --omit=dev` just
-# before this script runs — purely so that CLI command has something to
-# resolve `prisma` against. It is not used to run the app itself.
+# The server bundle imports its dependencies (react, the Prisma runtime,
+# better-sqlite3 and so on) from node_modules at runtime, and `prisma migrate
+# deploy` needs the prisma CLI from it too. The generated Prisma client is
+# bundled into dist/server, so src/generated isn't shipped. node_modules is
+# expected to be the production-only tree (npm prune --omit=dev), keeping the
+# compiled better-sqlite3 binary from the install.
 cp -R node_modules "$output_dir/node_modules"
 
 mkdir -p "$output_dir/scripts"

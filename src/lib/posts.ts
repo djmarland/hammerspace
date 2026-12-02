@@ -1,5 +1,4 @@
 import { Prisma } from "@/generated/client";
-import { getAdminSessionUser } from "@/lib/admin-auth";
 import {
 	ADMIN_POSTS_PER_PAGE,
 	buildDiscoverablePostWhere,
@@ -72,14 +71,6 @@ export interface AdminPostsResult extends PaginatedPosts<AdminPostSummary> {
 	filters: {
 		query: string;
 	};
-}
-
-async function requireAdminSession() {
-	const session = await getAdminSessionUser();
-	if (!session) {
-		throw new Error("Unauthorized");
-	}
-	return session;
 }
 
 const publicPostSelect = {
@@ -297,8 +288,6 @@ export async function getPublicSyndicationPosts(
 }
 
 export async function getAllPostsForAdmin(filters: AdminPostFilters = {}) {
-	await requireAdminSession();
-
 	const normalizedFilters = {
 		query: (filters.query || "").trim(),
 	};
@@ -340,7 +329,6 @@ export async function getAllPostsForAdmin(filters: AdminPostFilters = {}) {
 }
 
 export async function getAdminDashboardPosts(recentLimit = 4) {
-	await requireAdminSession();
 	const now = nowDate();
 
 	const [inProgress, recentlyPublished] = await Promise.all([
@@ -364,7 +352,6 @@ export async function getAdminDashboardPosts(recentLimit = 4) {
 }
 
 export async function getPostById(postId: string) {
-	await requireAdminSession();
 	const post = await prisma.post.findUnique({
 		where: { id: postId },
 		select: {

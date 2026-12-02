@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect } from "react";
 import { renderMarkdown } from "@/lib/markdown";
 import { cx } from "@/components/cx";
@@ -28,7 +26,6 @@ export default function MarkdownContent({
 		html = renderMarkdown(content, {
 			headingOffset: demoteHeadings ? 1 : 0,
 			headingLinkBase,
-			optimizeImages: true,
 		});
 	} catch (error) {
 		console.error("Markdown rendering error:", error);

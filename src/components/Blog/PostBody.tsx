@@ -1,6 +1,6 @@
 import type { PublicPostSummary } from "@/lib/posts";
 import MarkdownContent from "@/components/Blog/MarkdownContent";
-import ReadingTime from "@/components/Blog/ReadingTime";
+import ReadingTimeStatic from "@/components/Blog/ReadingTimeStatic";
 import Socials from "@/components/Molecules/Socials/Socials";
 import styles from "./PostBody.module.css";
 
@@ -27,7 +27,7 @@ export default function PostBody({ post, demoteHeadings }: PostBodyProps) {
 				/>
 				<Socials />
 			</div>
-			<ReadingTime wordCount={post.wordCount} variant="footer" />
+			<ReadingTimeStatic wordCount={post.wordCount} variant="footer" />
 		</div>
 	);
 }

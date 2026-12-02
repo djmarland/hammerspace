@@ -1,0 +1,56 @@
+---
+import { getDailyHue } from "@/lib/dynamic-hue.server";
+import styles from "@/styles/pages/piko.module.css";
+
+const hue = getDailyHue();
+---
+
+<hue-control class={`piko-prose__block ${styles.hueControl}`}>
+	<label for="piko-dynamic-hue">
+		Today's hue:{" "}
+		<span class={styles.hueDemo} data-hue-output>
+			{hue}
+		</span>
+	</label>
+	<input
+		id="piko-dynamic-hue"
+		type="range"
+		min="0"
+		max="360"
+		step="1"
+		value={hue}
+	/>
+</hue-control>
+
+<script>
+	class HueControl extends HTMLElement {
+		connectedCallback() {
+			const input = this.querySelector("input");
+			const output = this.querySelector("[data-hue-output]");
+			if (!input || !output) return;
+
+			const current = Number.parseFloat(
+				getComputedStyle(document.documentElement)
+					.getPropertyValue("--piko-palette-dynamic-hue")
+					.trim(),
+			);
+			if (!Number.isNaN(current)) {
+				input.value = String(current);
+				output.textContent = String(current);
+			}
+
+			input.addEventListener("input", () => {
+				const hue = Number.parseFloat(input.value);
+				output.textContent = String(hue);
+				document.documentElement.style.setProperty(
+					"--piko-palette-dynamic-hue",
+					String(hue),
+				);
+			});
+		}
+	}
+
+	if (!customElements.get("hue-control")) {
+		customElements.define("hue-control", HueControl);
+	}
+</script>

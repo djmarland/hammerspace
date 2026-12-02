@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode, Ref, SyntheticEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";

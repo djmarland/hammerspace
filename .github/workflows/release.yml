@@ -25,12 +25,11 @@ jobs:
       - run: npm ci
       - run: npm run generate
       - run: npm run build
-      # `next build` (output: "standalone") produces its own self-contained
-      # node_modules under .next/standalone/, so this pruned node_modules is
-      # no longer needed to run the app itself. package-release.sh still
-      # ships it at the release root, purely so `npx prisma migrate deploy`
-      # has the `prisma` CLI to run on the VPS.
-      - run: npm ci --omit=dev --ignore-scripts
+      # The server bundle imports its dependencies from node_modules at
+      # runtime, so the release ships node_modules. Prune the dev
+      # dependencies in place rather than reinstalling, to keep the compiled
+      # better-sqlite3 binary.
+      - run: npm prune --omit=dev
       - run: bash scripts/package-release.sh "${GITHUB_SHA}" dist-release
 
       - uses: softprops/action-gh-release@v2

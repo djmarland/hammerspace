@@ -1,4 +1,3 @@
-import Link from "next/link";
 import CoverHeading from "@/components/Blog/CoverHeading";
 import type { PublicPostSummary } from "@/lib/posts";
 import styles from "./PostCard.module.css";
@@ -38,9 +37,9 @@ export default function PostCard({ post, headingLevel = "h2" }: PostCardProps) {
 				{post.readingTimeMinutes} min read
 			</p>
 			<Heading className="piko-t-h4">
-				<Link href={`/posts/${post.slug}`} className={styles.link}>
+				<a href={`/posts/${post.slug}`} className={styles.link}>
 					{post.title}
-				</Link>
+				</a>
 			</Heading>
 			<small>{post.summary}</small>
 		</CoverHeading>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cx } from "@/components/cx";
 import Logo from "@/components/Atoms/Logo/Logo";
 import LogoutButton from "@/components/Organisms/LogoutButton/LogoutButton";
@@ -14,18 +13,18 @@ export default function Masthead({
 		<header className={styles.masthead}>
 			<div className={cx("piko-page-container", styles.masthead__container)}>
 				<div>
-					<Link href="/">
+					<a href="/">
 						<Logo />
-					</Link>
+					</a>
 				</div>
 				{isAuthenticated && (
 					<nav>
 						<ul className={styles.masthead__nav}>
 							<li>
-								<Link href="/admin/posts/new">New Post</Link>
+								<a href="/admin/posts/new">New Post</a>
 							</li>
 							<li>
-								<Link href="/admin/posts">Posts</Link>
+								<a href="/admin/posts">Posts</a>
 							</li>
 							<li>
 								<AssetLibraryModal

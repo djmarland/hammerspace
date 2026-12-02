@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { isPostPublic } from "@/lib/blog";
 import type { AdminPostSummary } from "@/lib/posts";
 import Pill from "@/components/Atoms/Pill/Pill";
@@ -53,9 +52,9 @@ export default function AdminPostCard({
 		>
 			<div className="piko-vstack--small">
 				<Heading className="piko-t-h4">
-					<Link href={`/admin/posts/${post.id}/edit`} className={styles.link}>
+					<a href={`/admin/posts/${post.id}/edit`} className={styles.link}>
 						{post.title || "Untitled"}
-					</Link>
+					</a>
 				</Heading>
 				{label && (
 					<div className={styles.pills}>
@@ -72,16 +71,16 @@ export default function AdminPostCard({
 			</div>
 
 			<div className={`piko-hstack--small ${styles.actions}`}>
-				<Link className="piko-button" href={`/posts/${post.slug}`}>
+				<a className="piko-button" href={`/posts/${post.slug}`}>
 					{isPublished ? "View" : "Preview"}
-				</Link>
+				</a>
 				{!isPublished && (
-					<Link
+					<a
 						className="piko-button--primary"
 						href={`/admin/posts/${post.id}/publish`}
 					>
 						Publish
-					</Link>
+					</a>
 				)}
 			</div>
 		</article>

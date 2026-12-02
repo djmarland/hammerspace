@@ -1,32 +1,31 @@
-import Link from "next/link";
 import { cx } from "@/components/cx";
 import styles from "./Footer.module.css";
 import { RssIcon } from "@/components/Icons/RssIcon.tsx";
 import ValidatorBadge from "@/components/Atoms/ValidatorBadge/ValidatorBadge";
 import { site } from "@/lib/site";
 
-export default function Footer() {
+export default function Footer({ pathname }: { pathname: string }) {
 	return (
 		<footer className={cx(styles.footer)}>
 			<ul className={styles.matter}>
 				<li>&copy; 2011 - {new Date().getFullYear()} hammerspace.co.uk</li>
 				<li>
-					<Link href="/feed.xml" className="piko-icon-link">
+					<a href="/feed.xml" className="piko-icon-link">
 						<RssIcon />
 						RSS
-					</Link>
+					</a>
 				</li>
 				<li>
-					<Link href="/about">About me</Link>
+					<a href="/about">About me</a>
 				</li>
 				<li>
-					<Link href="/piko">Piko design system</Link>
+					<a href="/piko">Piko design system</a>
 				</li>
 				<li>
-					<Link href="/admin">Admin</Link>
+					<a href="/admin">Admin</a>
 				</li>
 				<li>
-					<ValidatorBadge siteUrl={site.url} />
+					<ValidatorBadge siteUrl={site.url} pathname={pathname} />
 				</li>
 			</ul>
 			<p>
@@ -44,6 +43,7 @@ export default function Footer() {
 					<a
 						href="https://www.legislation.gov.uk/ukpga/2025/18/section/112"
 						target="_blank"
+						rel="noreferrer"
 					>
 						DUAA
 					</a>{" "}
@@ -51,13 +51,18 @@ export default function Footer() {
 					<a
 						href="https://digital-strategy.ec.europa.eu/en/faqs/digital-package"
 						target="_blank"
+						rel="noreferrer"
 					>
 						EU Digital Omnibus Package
 					</a>
 					). <br />
 					This site is proxied via Cloudflare, which may collect some
 					information about your visit. See{" "}
-					<a href="https://www.cloudflare.com/privacypolicy/" target="_blank">
+					<a
+						href="https://www.cloudflare.com/privacypolicy/"
+						target="_blank"
+						rel="noreferrer"
+					>
 						Cloudflare&apos;s privacy policy
 					</a>
 					.

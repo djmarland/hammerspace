@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import Logo from "@/components/Atoms/Logo/Logo";
 import styles from "./SidePageHeader.module.css";
 
@@ -15,9 +14,9 @@ export default function SidePageHeader({
 	return (
 		<div className={styles.header}>
 			<div className={styles.logo}>
-				<Link href="/">
+				<a href="/">
 					<Logo />
-				</Link>
+				</a>
 			</div>
 			<h1 className="piko-t-h1">{title}</h1>
 			{children}

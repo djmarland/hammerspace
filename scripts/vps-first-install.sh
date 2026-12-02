@@ -36,7 +36,9 @@ if [[ ! -f "$env_file" ]]; then
 	exit 1
 fi
 
-ln -sfn "$(readlink -f "$env_file")" "$install_dir/standalone/.env"
+if [[ "$(readlink -f "$env_file")" != "$install_dir/.env" ]]; then
+	ln -sfn "$(readlink -f "$env_file")" "$install_dir/.env"
+fi
 
 set -a
 . "$env_file"
@@ -45,7 +47,7 @@ set +a
 # The SQLite database must live outside the install directory: everything in
 # it except .env and ecosystem.config.cjs is deleted on every release (see
 # the `find ... -exec rm -rf` above). It must also be absolute, because PM2
-# runs the app from standalone/ while Prisma runs from the install root.
+# runs the app with the install directory as its working directory.
 case "${DATABASE_PATH:-}" in
 	"")
 		echo "DATABASE_PATH is not set in $env_file" >&2
@@ -69,9 +71,10 @@ if [[ -f "$install_dir/ecosystem.config.cjs" ]]; then
 	pm2 start ecosystem.config.cjs --only "$pm2_app_name"
 else
 	# Fallback for a first-time install with no ecosystem.config.cjs yet.
-	# The release unpacks the Next.js `output: "standalone"` server into
-	# <install-dir>/standalone/server.js (see scripts/package-release.sh).
-	pm2 start node --name "$pm2_app_name" --cwd "$install_dir/standalone" -- server.js
+	# The release unpacks the Astro build into <install-dir>/dist (see
+	# scripts/package-release.sh). Astro reads HOST and PORT from the
+	# environment, and doesn't load .env itself.
+	HOST=127.0.0.1 pm2 start node --name "$pm2_app_name" --cwd "$install_dir" -- --env-file-if-exists=.env dist/server/entry.mjs
 fi
 
 pm2 save

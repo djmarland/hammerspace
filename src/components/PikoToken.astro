@@ -1,0 +1,87 @@
+---
+import styles from "@/components/PikoToken.module.css";
+
+interface Props {
+	token: string;
+}
+
+const { token } = Astro.props;
+---
+
+<piko-token
+	class={styles.token}
+	role="button"
+	tabindex="0"
+	aria-label="Copy token"
+>
+	<code>{token}</code>
+	<span class={styles.icon} aria-hidden="true">
+		<svg focusable="false" viewBox="0 0 24 24">
+			<path
+				data-copy-icon
+				d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2m0 16H8V7h11z"
+			></path>
+		</svg>
+	</span>
+</piko-token>
+
+<script>
+	const COPY_RESET_TIMEOUT_MS = 1500;
+	const COPY_ICON =
+		"M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2m0 16H8V7h11z";
+	const CHECK_ICON = "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
+
+	class PikoToken extends HTMLElement {
+		#timeout: ReturnType<typeof setTimeout> | undefined;
+
+		connectedCallback() {
+			this.addEventListener("click", this.#onClick);
+			this.addEventListener("keydown", this.#onKeydown);
+		}
+
+		disconnectedCallback() {
+			this.removeEventListener("click", this.#onClick);
+			this.removeEventListener("keydown", this.#onKeydown);
+			clearTimeout(this.#timeout);
+		}
+
+		#onClick = () => {
+			const selection = window.getSelection();
+			if (selection && !selection.isCollapsed) return;
+			void this.#copy();
+		};
+
+		#onKeydown = (event: KeyboardEvent) => {
+			if (event.key !== "Enter" && event.key !== " ") return;
+			event.preventDefault();
+			void this.#copy();
+		};
+
+		async #copy() {
+			let copied = true;
+			try {
+				await navigator.clipboard.writeText(
+					this.querySelector("code")?.textContent ?? "",
+				);
+			} catch {
+				copied = false;
+			}
+
+			this.setAttribute("aria-label", copied ? "Copied" : "Copy token");
+			this.querySelector("[data-copy-icon]")?.setAttribute(
+				"d",
+				copied ? CHECK_ICON : COPY_ICON,
+			);
+
+			clearTimeout(this.#timeout);
+			this.#timeout = setTimeout(() => {
+				this.setAttribute("aria-label", "Copy token");
+				this.querySelector("[data-copy-icon]")?.setAttribute("d", COPY_ICON);
+			}, COPY_RESET_TIMEOUT_MS);
+		}
+	}
+
+	if (!customElements.get("piko-token")) {
+		customElements.define("piko-token", PikoToken);
+	}
+</script>

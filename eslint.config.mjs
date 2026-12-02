@@ -1,17 +1,22 @@
-import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
-import nextTypescript from "eslint-config-next/typescript";
+import js from "@eslint/js";
+import { defineConfig } from "eslint/config";
+import tseslint from "typescript-eslint";
+import reactHooks from "eslint-plugin-react-hooks";
+import astro from "eslint-plugin-astro";
+import globals from "globals";
 
-const config = [
-	...nextCoreWebVitals,
-	...nextTypescript,
+export default defineConfig(
+	{ ignores: [".astro/", "build/", "dist/", "src/generated/"] },
+	js.configs.recommended,
+	tseslint.configs.recommended,
+	astro.configs.recommended,
 	{
-		ignores: [".next/", "build/", "dist/"],
+		files: ["**/*.{ts,tsx}"],
+		...reactHooks.configs.flat["recommended-latest"],
 	},
 	{
-		rules: {
-			"@next/next/no-html-link-for-pages": "off",
+		languageOptions: {
+			globals: { ...globals.browser, ...globals.node },
 		},
 	},
-];
-
-export default config;
+);

@@ -1,10 +1,11 @@
 import type { PublicPostDetail } from "@/lib/posts.ts";
 import { getNextPost, getPreviousPost } from "@/lib/posts.ts";
 import styles from "./PostNavigator.module.css";
-import Link from "next/link";
 import { cx } from "@/components/cx.ts";
 import { PublicationDate } from "@/components/Atoms/PublicationDate.tsx";
 import { RssIcon } from "@/components/Icons/RssIcon.tsx";
+
+type AdjacentPost = Awaited<ReturnType<typeof getNextPost>>;
 
 export const PostNavigator = async ({
 	currentPost,
@@ -16,11 +17,21 @@ export const PostNavigator = async ({
 		getPreviousPost(currentPost),
 	]);
 
+	return <PostNavigatorLinks nextPost={nextPost} previousPost={previousPost} />;
+};
+
+export const PostNavigatorLinks = ({
+	nextPost,
+	previousPost,
+}: {
+	nextPost: AdjacentPost;
+	previousPost: AdjacentPost;
+}) => {
 	return (
 		<aside className={styles.wrap}>
 			<nav className={styles.postNavigator}>
 				{previousPost && (
-					<Link
+					<a
 						href={`/posts/${previousPost.slug}`}
 						className={cx(styles.link, styles.arrow, styles.prev)}
 					>
@@ -29,10 +40,10 @@ export const PostNavigator = async ({
 							date={previousPost.publishedAt}
 							className="piko-t-meta"
 						/>
-					</Link>
+					</a>
 				)}
 				{nextPost && (
-					<Link
+					<a
 						href={`/posts/${nextPost.slug}`}
 						className={cx(styles.link, styles.arrow, styles.next)}
 					>
@@ -41,14 +52,14 @@ export const PostNavigator = async ({
 							date={nextPost.publishedAt}
 							className="piko-t-meta"
 						/>
-					</Link>
+					</a>
 				)}
-				<Link
+				<a
 					href="/posts"
 					className={cx(styles.link, styles.all, "piko-icon-link")}
 				>
 					All Posts
-				</Link>
+				</a>
 				<a
 					href="/feed.xml"
 					className={cx(styles.link, styles.feed, "piko-icon-link")}

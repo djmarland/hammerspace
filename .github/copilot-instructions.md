@@ -4,7 +4,7 @@ This file instructs how to work with this project's development environment.
 
 This project uses **Docker Compose** (`docker compose` NOT `docker-compose`) to manage all development services:
 
-- **NextJS** - Application server (port 3000)
+- **Astro** - Application server (port 3000)
 - **SQLite** - Database (file at `build/hammerspace.db` in development)
 - **Nginx** - Reverse proxy and caching layer
 
@@ -83,7 +83,7 @@ When you need to:
 ## Key Points
 
 - ✅ Do NOT try to run `npm install` locally
-- ✅ Do NOT try to run `next dev` or other scripts locally
+- ✅ Do NOT try to run `astro dev` or other scripts locally
 - ✅ All database operations go through Docker
 - ✅ The app is available at http://localhost:3000
 - ✅ The admin area requires authentication (see documentation)
@@ -93,11 +93,11 @@ When you need to:
 
 ```
 ├── docker compose.yml    # Docker setup
-├── Dockerfile            # Node/NextJS image
+├── Dockerfile            # Node image
 ├── nginx.conf           # Caching configuration
 ├── prisma/              # Database schema
 ├── src/
-│   ├── app/             # NextJS pages
+│   ├── pages/           # Astro routes
 │   ├── components/      # React components
 │   ├── lib/             # Utilities
 │   └── styles/          # CSS Modules

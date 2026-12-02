@@ -21,7 +21,7 @@ const skippedPrefixes = [
 	"/feed.xml",
 	"/hue.css",
 	"/icon.svg",
-	"/_next",
+	"/_astro",
 ];
 
 function shouldVisit(url: URL) {

@@ -1,5 +1,3 @@
-import { revalidatePath } from "next/cache";
-import { getAdminSessionUser } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { deleteUploadedFile, writeUploadedFile } from "@/lib/storage";
 
@@ -9,21 +7,9 @@ export type AssetFormActionState = {
 	success?: boolean;
 } | null;
 
-async function ensureAdminSession() {
-	return getAdminSessionUser();
-}
-
-function revalidateAssetPaths() {
-	revalidatePath("/admin");
-}
-
 export async function createAssetFromUpload(
 	formData: FormData,
 ): Promise<AssetFormActionState> {
-	if (!(await ensureAdminSession())) {
-		return { message: "You must be logged in as an admin." };
-	}
-
 	const file = formData.get("file");
 	const title = formData.get("title");
 	const alt = formData.get("alt");
@@ -60,7 +46,6 @@ export async function createAssetFromUpload(
 		};
 	}
 
-	revalidateAssetPaths();
 	return { success: true };
 }
 
@@ -68,10 +53,6 @@ export async function updateAssetMeta(
 	id: string,
 	values: { title: string; alt: string },
 ): Promise<AssetFormActionState> {
-	if (!(await ensureAdminSession())) {
-		return { message: "You must be logged in as an admin." };
-	}
-
 	const title = values.title.trim();
 	const alt = values.alt.trim();
 	if (!title || !alt) {
@@ -79,15 +60,10 @@ export async function updateAssetMeta(
 	}
 
 	await prisma.asset.update({ where: { id }, data: { title, alt } });
-	revalidateAssetPaths();
 	return { success: true };
 }
 
 export async function deleteAssetById(id: string) {
-	if (!(await ensureAdminSession())) {
-		throw new Error("Unauthorized");
-	}
-
 	const asset = await prisma.asset.findUnique({ where: { id } });
 	if (!asset) {
 		return;
@@ -95,5 +71,4 @@ export async function deleteAssetById(id: string) {
 
 	await prisma.asset.delete({ where: { id } });
 	await deleteUploadedFile(asset.filename);
-	revalidateAssetPaths();
 }

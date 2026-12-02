@@ -1,4 +1,3 @@
-import Link from "next/link";
 import styles from "./PaginationNav.module.css";
 
 interface PaginationNavProps {
@@ -27,14 +26,14 @@ export default function PaginationNav({
 
 	return (
 		<nav className={styles.nav} aria-label="Pagination">
-			<Link
+			<a
 				href={buildHref(Math.max(1, page - 1))}
 				className={styles.link}
 				aria-disabled={page === 1}
 				tabIndex={page === 1 ? -1 : undefined}
 			>
 				← Previous
-			</Link>
+			</a>
 			<div className={styles.pages}>
 				{pages.map((value, index) => {
 					const previousValue = pages[index - 1];
@@ -42,25 +41,25 @@ export default function PaginationNav({
 					return (
 						<span key={value} className={styles.pageGroup}>
 							{showGap && <span className={styles.gap}>…</span>}
-							<Link
+							<a
 								href={buildHref(value)}
 								className={value === page ? styles.currentPage : styles.link}
 								aria-current={value === page ? "page" : undefined}
 							>
 								{value}
-							</Link>
+							</a>
 						</span>
 					);
 				})}
 			</div>
-			<Link
+			<a
 				href={buildHref(Math.min(totalPages, page + 1))}
 				className={styles.link}
 				aria-disabled={page === totalPages}
 				tabIndex={page === totalPages ? -1 : undefined}
 			>
 				Next →
-			</Link>
+			</a>
 		</nav>
 	);
 }

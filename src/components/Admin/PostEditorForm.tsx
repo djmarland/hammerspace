@@ -1,6 +1,3 @@
-"use client";
-
-import Image from "next/image";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { cx } from "@/components/cx";
 import AssetLibraryModal from "@/components/Admin/AssetLibrary/AssetLibraryModal";
@@ -24,6 +21,10 @@ export type PostFormActionState = {
 	message?: string;
 	/** Set when an update succeeded without leaving the page. */
 	saved?: boolean;
+	/** ISO timestamp of the save, for pages that display it. */
+	updatedAt?: string;
+	/** Where to send the browser after a successful create. */
+	redirectTo?: string;
 	htmlErrors?: HtmlValidationMessage[];
 } | null;
 
@@ -75,7 +76,7 @@ export default function PostEditorForm({
 		savedRef.current = true;
 		const result = await formAction(prevState, formData);
 		if (result?.errors || result?.message) savedRef.current = false;
-		if (result?.saved) clearDraft();
+		if (result?.saved || result?.redirectTo) clearDraft();
 		return result;
 	}, null);
 
@@ -141,10 +142,12 @@ export default function PostEditorForm({
 		setDraftResolved(true);
 	}
 
-	// Editing instead of answering the prompt discards the old draft; the
-	// edits are then stored as the new one.
+	// Editing instead of answering the prompt discards the old draft and
+	// settles the prompt for good, so the autosaved edits are never offered
+	// back as a draft.
 	function handleEdit() {
-		if (pendingDraft) discardDraft();
+		if (pendingDraft) clearDraft();
+		setDraftResolved(true);
 		markDirty();
 	}
 
@@ -176,6 +179,13 @@ export default function PostEditorForm({
 
 	const toast = useToast();
 
+	// Navigating from an effect lets the unsaved-changes warning, which stops
+	// once `state` replaces the edit, clean up first.
+	const redirectTo = state?.redirectTo;
+	useEffect(() => {
+		if (redirectTo) location.assign(redirectTo);
+	}, [redirectTo]);
+
 	useEffect(() => {
 		if (!state) return;
 		if (state.saved && state.htmlErrors?.length) {
@@ -199,7 +209,7 @@ export default function PostEditorForm({
 						role="region"
 						aria-label="Unsaved draft"
 					>
-						<h2 className="piko-t-h2">Unsaved draft found</h2>
+						<h2 className="piko-t-h4">Unsaved draft found</h2>
 						<p>
 							You have unsaved work from{" "}
 							{new Date(pendingDraft.savedAt).toLocaleString()}. Would you like
@@ -328,11 +338,11 @@ export default function PostEditorForm({
 					/>
 					{coverAsset && (
 						<div className={styles.coverPreview}>
-							<Image
+							<img
 								src={coverAsset.url}
 								alt={coverAsset.alt}
-								fill
-								sizes="320px"
+								loading="lazy"
+								decoding="async"
 								className={styles.coverPreviewImage}
 							/>
 						</div>

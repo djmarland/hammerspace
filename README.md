@@ -1,6 +1,6 @@
 # Hammerspace Blog
 
-Hammerspace is a Next.js blog/CMS with SQLite, Prisma, and passkey-based admin authentication. Development runs in Docker Compose; production is deployed to a VPS as a release zip built by GitHub Actions and run under PM2.
+Hammerspace is an Astro blog/CMS with SQLite, Prisma, and passkey-based admin authentication. Development runs in Docker Compose; production is deployed to a VPS as a release zip built by GitHub Actions and run under PM2.
 
 ## Quick start
 
@@ -31,7 +31,7 @@ docker compose down
 
 ## Architecture
 
-- **App**: Next.js 16 + React 19
+- **App**: Astro 7 (Node adapter, server-rendered) + React 19 islands in the admin
 - **Language**: TypeScript
 - **Database**: SQLite (via `better-sqlite3`), one file per environment
 - **ORM**: Prisma
@@ -48,7 +48,11 @@ nginx.conf           # Local dev reverse proxy config
 deploy/              # VPS nginx + PM2 configs for beta and prod
 prisma/              # Schema and migrations
 scripts/             # Install/release helpers
-src/app/             # Next.js App Router routes
+src/pages/           # Astro routes (pages, endpoints, feed)
+src/layouts/         # Astro layouts
+src/components/      # React and Astro components
+src/actions/         # Astro Actions (admin mutations)
+src/middleware.ts    # Admin guard and Origin check
 src/lib/             # Application helpers
 .github/workflows/   # CI and release automation
 ```
@@ -82,13 +86,15 @@ Useful npm scripts:
 Copy `.env.example` and set these values for both development and production:
 
 - `NODE_ENV`
-- `APP_PORT`
+- `APP_PORT` (local Docker only: the host port mapped to the app)
 - `DATABASE_PATH` (absolute path to the SQLite database file; in production
   this must be outside the install directory, e.g. `/var/lib/hammerspace/www.db`)
 - `AUTH_JWT_SECRET`
 - `LOGIN_TOKEN_SECRET`
 - `PUBLIC_RP_ID` (WebAuthn relying-party ID / domain)
-- `PUBLIC_APP_URL`
+- `PUBLIC_APP_URL` (the exact public origin, e.g. `https://www.example.com`; the
+  middleware rejects any POST whose `Origin` header differs, so a wrong value
+  breaks every admin form and action)
 - `PUBLIC_SITE_URL` (canonical public site URL)
 - `UPLOAD_DIR` (filesystem path uploaded assets are written to - the
   `assets.hammerspace.co.uk` nginx vhost's root + `/uploaded` in production;
@@ -103,6 +109,8 @@ Copy `.env.example` and set these values for both development and production:
   `http://localhost/tweet-media` locally, `https://assets.hammerspace.co.uk/tweets`
   in production/beta)
 
+In production the server also reads `HOST` and `PORT` (set in `ecosystem.config.cjs`). Astro does not load `.env` itself; in production PM2 starts Node with `--env-file-if-exists=.env`.
+
 Generate secrets with:
 
 ```bash
@@ -116,11 +124,11 @@ Production is a VPS install, not Docker-based.
 ### Release flow
 
 1. Push a commit to `main`.
-2. GitHub Actions runs `npm ci`, `npm run generate`, and `npm run build` (`next build`, producing `output: "standalone"`), then re-runs `npm ci --omit=dev --ignore-scripts` to reduce `node_modules` to production dependencies only.
-3. `scripts/package-release.sh` copies `.next/static/` and the top-level `public/` into `.next/standalone/` (Next.js does not include either in the standalone output — see the [output docs](https://nextjs.org/docs/app/api-reference/config/next-config-js/output)), then packages:
-   - `.next/standalone/`, renamed `standalone/` — the self-contained Next.js server (`server.js` + its own pruned `node_modules/`), plus the copied-in static assets and `public/`
+2. GitHub Actions runs `npm ci`, `npm run generate`, and `npm run build` (`astro build`), then `npm prune --omit=dev` to reduce `node_modules` to production dependencies only (pruning in place keeps the compiled `better-sqlite3` binary).
+3. `scripts/package-release.sh` packages:
+   - `dist/` — the Astro build: `dist/server/entry.mjs` is the Node server and `dist/client/` holds the static assets (including everything from `public/`). The generated Prisma client is bundled into the server
    - `prisma/`
-   - the pruned production `node_modules/` — not used to run the app (which is self-contained under `standalone/node_modules/`), only so `npx prisma migrate deploy` has the `prisma` CLI on the VPS
+   - the production `node_modules/` — the server imports its dependencies from it at runtime, and `npx prisma migrate deploy` needs the `prisma` CLI from it
    - the VPS install scripts
    - `package.json`, `package-lock.json`, and `prisma.config.ts`
 4. The tar is attached to a GitHub prerelease for that commit.
@@ -151,10 +159,9 @@ Each release unpacks flat into its install directory, so an installed environmen
 
 ```text
 /var/www/beta.hammerspace.co.uk/
-├── standalone/          # Next.js standalone server (server.js, .next/, its own node_modules/, public/) — what PM2 runs
-│   └── .env             # symlink to the environment file, recreated by the install scripts
+├── dist/                # Astro build: dist/server/entry.mjs is what PM2 runs, dist/client/ the static assets
 ├── prisma/              # schema + migrations
-├── node_modules/        # pruned prod deps, present only for the `prisma` CLI (`npx prisma migrate deploy`)
+├── node_modules/        # pruned prod deps, imported by the server and used by `npx prisma migrate deploy`
 ├── package.json, package-lock.json, prisma.config.ts
 ├── .env                 # preserved across releases
 └── ecosystem.config.cjs # preserved across releases
@@ -162,7 +169,7 @@ Each release unpacks flat into its install directory, so an installed environmen
 
 Everything else in the install directory is deleted on every release, so each environment's SQLite database lives outside it, in `/var/lib/hammerspace/` (`beta.db` / `www.db`), pointed to by `DATABASE_PATH` in that environment's `.env`. The install scripts refuse to run if `DATABASE_PATH` is unset, relative, or inside the install directory.
 
-`scripts/vps-install.sh` / `scripts/vps-first-install.sh` never delete an existing `ecosystem.config.cjs` inside the install directory, and will use it (via `pm2 start ecosystem.config.cjs --only <name>`) if present, falling back to a plain `pm2 start node --name <name> --cwd <install-dir>/standalone -- server.js` otherwise.
+`scripts/vps-install.sh` / `scripts/vps-first-install.sh` never delete an existing `ecosystem.config.cjs` inside the install directory, and will use it (via `pm2 start ecosystem.config.cjs --only <name>`) if present, falling back to a plain `pm2 start node --name <name> --cwd <install-dir> -- --env-file-if-exists=.env dist/server/entry.mjs` otherwise.
 
 ### Initial VPS install
 
@@ -181,7 +188,7 @@ Everything else in the install directory is deleted on every release, so each en
    cp deploy/pm2/ecosystem.prod.config.cjs /var/www/www.hammerspace.co.uk/ecosystem.config.cjs
    ```
 
-4. Place each environment's `.env` file at `/var/www/beta.hammerspace.co.uk/.env` and `/var/www/www.hammerspace.co.uk/.env` respectively. Each `.env` must set its own `DATABASE_PATH` (`/var/lib/hammerspace/beta.db` / `/var/lib/hammerspace/www.db`) and `PUBLIC_APP_URL`/`PUBLIC_SITE_URL`/`PUBLIC_RP_ID` (matching that environment's domain). Do **not** set `PORT` in `.env` — it's hardcoded in each `ecosystem.config.cjs` (3000 for beta, 3001 for prod) so the two apps can never accidentally collide.
+4. Place each environment's `.env` file at `/var/www/beta.hammerspace.co.uk/.env` and `/var/www/www.hammerspace.co.uk/.env` respectively. Each `.env` must set its own `DATABASE_PATH` (`/var/lib/hammerspace/beta.db` / `/var/lib/hammerspace/www.db`) and `PUBLIC_APP_URL`/`PUBLIC_SITE_URL`/`PUBLIC_RP_ID` (matching that environment's domain). `PUBLIC_APP_URL` must be the exact public origin of that environment (for example `https://beta.hammerspace.co.uk`), because the admin's Origin check compares against it. Do **not** set `PORT` in `.env` — it's hardcoded in each `ecosystem.config.cjs` (3000 for beta, 3001 for prod) so the two apps can never accidentally collide. The same file sets `HOST` to `127.0.0.1`, which is where nginx proxies.
 5. Set up nginx (see below).
 6. Download the release zip from the GitHub release page and, for each environment, run:
 
@@ -207,10 +214,10 @@ Everything else in the install directory is deleted on every release, so each en
 
    At boot, `pm2 resurrect` restores each app with the environment captured by the last `pm2 save`, not from `.env`. Two things guard against that snapshot going stale:
 
-   - The install scripts symlink the environment file to `<install-dir>/standalone/.env`, which is PM2's working directory. Next.js loads it at startup, so the app gets its configuration even if PM2 passes none. Values already in the process environment win, so this only fills gaps and never overrides `PORT` from `ecosystem.config.cjs`.
+   - PM2's working directory is the install directory, and `ecosystem.config.cjs` starts Node with `--env-file-if-exists=.env`, so the app loads `<install-dir>/.env` at startup (the install scripts link it there if the environment file lives elsewhere) and gets its configuration even if PM2 passes none. Values already in the process environment win, so this only fills gaps and never overrides `PORT` from `ecosystem.config.cjs`.
    - The install scripts run `pm2 save` after every start or restart, so the snapshot keeps up with what was last deployed. After restarting an app by hand with `--update-env`, run `pm2 save` too.
 
-   Without the symlink, a reboot that resurrects a stale snapshot leaves the app with no database configuration, so anything that reads from the database fails while the rest of the site carries on.
+   Without that file, a reboot that resurrects a stale snapshot leaves the app with no database configuration, so anything that reads from the database fails while the rest of the site carries on.
 
 ### Deploying a release
 
@@ -303,7 +310,7 @@ Locally, Docker reads them from `build/tweets/tweets.db` and `build/tweets/media
 
 ### PM2
 
-Each environment has its own `ecosystem.config.cjs` (see `deploy/pm2/`), naming the PM2 app (`beta-hammerspace` / `www-hammerspace`) and pointing `cwd` at that environment's `standalone/` directory with `script: "server.js"`. Actual secrets and settings (`DATABASE_PATH`, `AUTH_JWT_SECRET`, etc.) live in each environment's `.env`, which the install scripts source into the shell before starting/restarting PM2.
+Each environment has its own `ecosystem.config.cjs` (see `deploy/pm2/`), naming the PM2 app (`beta-hammerspace` / `www-hammerspace`) and pointing `cwd` at that environment's install directory with `script: "dist/server/entry.mjs"`. Actual secrets and settings (`DATABASE_PATH`, `AUTH_JWT_SECRET`, etc.) live in each environment's `.env`, which the install scripts source into the shell before starting/restarting PM2.
 
 Useful PM2 commands:
 
@@ -389,5 +396,5 @@ The login URL is printed to the terminal — copy it to log in as the new admin.
 ## Resources
 
 - Prisma: https://www.prisma.io/docs/
-- Next.js: https://nextjs.org/docs
+- Astro: https://docs.astro.build
 - PM2: https://pm2.keymetrics.io/

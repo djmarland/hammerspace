@@ -10,16 +10,13 @@
 //
 // Deploy layout (see scripts/package-release.sh and scripts/vps-install.sh):
 // each release tarball unpacks flat into the install directory as:
-//   <install-dir>/standalone/       Next.js `output: "standalone"` server
-//                                    (server.js, .next/, its own pruned
-//                                    node_modules/, public/) — this is what
-//                                    PM2 actually runs.
+//   <install-dir>/dist/              Astro build: dist/server/entry.mjs is the
+//                                    Node server PM2 actually runs, and
+//                                    dist/client holds the static assets
 //   <install-dir>/prisma/            schema + migrations
-//   <install-dir>/node_modules/      pruned prod deps, present only so
-//                                    `npx prisma migrate deploy` has the
-//                                    `prisma` CLI to run (the app itself
-//                                    doesn't need this — it's self-contained
-//                                    under standalone/node_modules/)
+//   <install-dir>/node_modules/      pruned prod deps, imported by the server
+//                                    at runtime and used by
+//                                    `npx prisma migrate deploy`
 //   <install-dir>/package.json, package-lock.json, prisma.config.ts
 //   <install-dir>/.env, ecosystem.config.cjs   (preserved across releases)
 //
@@ -35,14 +32,18 @@ module.exports = {
 	apps: [
 		{
 			name: "www-hammerspace",
-			script: "server.js",
-			cwd: "/var/www/www.hammerspace.co.uk/standalone",
+			script: "dist/server/entry.mjs",
+			cwd: "/var/www/www.hammerspace.co.uk",
 			interpreter: "node",
+			// Astro does not read .env itself; Node loads it here without
+			// overriding anything already in the environment.
+			node_args: "--env-file-if-exists=.env",
 			instances: 1,
 			exec_mode: "fork",
 			autorestart: true,
 			max_memory_restart: "300M",
 			env: {
+				HOST: "127.0.0.1",
 				PORT: 3001,
 			},
 		},
