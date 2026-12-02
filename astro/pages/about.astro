@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Site from "../components/Site";
 import MarkdownContent from "@/components/Blog/MarkdownContent";
@@ -7,7 +6,7 @@ import SidePageHeader from "@/components/Blog/SidePageHeader";
 import Socials from "@/components/Molecules/Socials/Socials";
 import { isPostPublic } from "@/lib/blog";
 import { getPostBySlug } from "@/lib/posts";
-import profileImage from "@/app/about/profile.jpeg";
+import profileUrl from "@/app/about/profile.jpeg?url";
 import styles from "@/app/about/page.module.css";
 
 const ABOUT_POST_SLUG = "my-life-in-webdev-10-2026";
@@ -27,11 +26,13 @@ Astro.response.headers.set(
 <BaseLayout title="About | Hammerspace">
 	<Site pathname={Astro.url.pathname}>
 		<SidePageHeader slot="header" title="About">
-			<Image
+			<img
 				class={styles.profile}
-				src={profileImage}
-				widths={[140, 280]}
-				sizes="140px"
+				src={profileUrl}
+				width="140"
+				height="140"
+				loading="lazy"
+				decoding="async"
 				alt="David, wearing sunglasses, a hat and white shirt"
 			/>
 		</SidePageHeader>
