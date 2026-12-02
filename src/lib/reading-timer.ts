@@ -87,3 +87,38 @@ export function calculateWordsPerMinute(wordCount: number, elapsedMs: number) {
 	const elapsedMinutes = elapsedMs / 60000;
 	return Math.max(1, Math.round(wordCount / elapsedMinutes));
 }
+
+export const DEFAULT_WORDS_PER_MINUTE = 200;
+
+export const READING_SPEED_STORAGE_KEY = [
+	"reader",
+	"blog",
+	"reading-speed-wpm",
+];
+
+export function normalizeWordsPerMinute(
+	value: number,
+	fallback = DEFAULT_WORDS_PER_MINUTE,
+) {
+	if (!Number.isFinite(value)) {
+		return fallback;
+	}
+	return Math.max(1, Math.round(value));
+}
+
+export function calculateReadingMinutes(
+	wordCount: number,
+	wordsPerMinute: number,
+) {
+	return Math.max(1, Math.ceil(wordCount / wordsPerMinute));
+}
+
+export function formatDuration(ms: number) {
+	const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+	const hours = Math.floor(totalSeconds / 3600);
+	const minutes = Math.floor((totalSeconds % 3600) / 60);
+	const seconds = totalSeconds % 60;
+	return [hours, minutes, seconds]
+		.map((value) => String(value).padStart(2, "0"))
+		.join(":");
+}
