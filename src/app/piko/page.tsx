@@ -149,7 +149,7 @@ export default function PikoPage() {
 											group.title
 										)}
 									</p>
-									<ul className={styles.navGroupItems}>
+									<ul>
 										{group.sections.map((section) => (
 											<li key={section.id}>
 												<a href={`#${section.id}`}>{section.label}</a>

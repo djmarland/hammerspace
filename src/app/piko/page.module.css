@@ -7,10 +7,6 @@
 	}
 }
 
-.navGroupItems {
-	font-size: var(--piko-fontsize--1);
-}
-
 .hueControl {
 	display: grid;
 	grid-template-columns: auto 1fr;

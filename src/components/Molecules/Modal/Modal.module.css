@@ -14,8 +14,16 @@
 	justify-content: space-between;
 	gap: var(--piko-unit);
 	padding: var(--piko-unit);
-	background: var(--piko-color-background);
-	border-bottom: solid 1px var(--piko-color-border-subtle);
+	background: linear-gradient(
+		120deg,
+		var(--piko-color-background-dynamic-subtle),
+		oklch(
+				from var(--piko-color-background-dynamic-subtle) l c
+					calc(h + var(--piko-button-gradient-hue-shift))
+			)
+			25%,
+		var(--piko-color-background) 60%
+	);
 }
 
 .title {
@@ -37,5 +45,4 @@
 	gap: var(--piko-unit-half);
 	padding: var(--piko-unit);
 	background: var(--piko-color-background);
-	border-top: solid 1px var(--piko-color-border-subtle);
 }

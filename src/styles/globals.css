@@ -189,6 +189,10 @@
 					var(--piko-palette-dynamic-2),
 					var(--piko-palette-dynamic-8)
 				);
+				--piko-color-background-dynamic-subtle: light-dark(
+					var(--piko-palette-dynamic-1),
+					var(--piko-palette-dynamic-9)
+				);
 
 				--piko-color-text: light-dark(
 					var(--piko-palette-grey-9),
@@ -338,41 +342,43 @@
 				);
 
 				--piko-button-secondary-color-text: light-dark(
-					var(--piko-palette-dynamic-8),
+					var(--piko-palette-dynamic-7),
 					var(--piko-palette-dynamic-2)
 				);
 				--piko-button-secondary-color-text-hover: light-dark(
-					var(--piko-palette-white),
-					var(--piko-palette-dynamic-7)
+					var(--piko-palette-dynamic-8),
+					var(--piko-palette-dynamic-2)
 				);
 				--piko-button-secondary-color-text-active: var(--piko-palette-white);
-				--piko-button-secondary-color-background: light-dark(
+				--piko-button-secondary-color-background: transparent;
+				--piko-button-secondary-color-background-hover: light-dark(
 					var(--piko-palette-dynamic-2),
 					var(--piko-palette-dynamic-7)
-				);
-				--piko-button-secondary-color-background-hover: light-dark(
-					var(--piko-palette-dynamic-6),
-					var(--piko-palette-dynamic-3)
 				);
 				--piko-button-secondary-color-background-active: light-dark(
 					var(--piko-palette-dynamic-7),
 					var(--piko-palette-dynamic-8)
 				);
+				--piko-button-secondary-color-border: light-dark(
+					var(--piko-palette-dynamic-5),
+					var(--piko-palette-dynamic-6)
+				);
 
-				--piko-button-tertiary-color-text: light-dark(
-					var(--piko-palette-dynamic-7),
-					var(--piko-palette-dynamic-2)
+				--piko-button-tertiary-color-text: var(
+					--piko-button-secondary-color-text
 				);
-				--piko-button-tertiary-color-text-hover: var(--piko-palette-white);
-				--piko-button-tertiary-color-text-active: var(--piko-palette-white);
+				--piko-button-tertiary-color-text-hover: var(
+					--piko-button-secondary-color-text-hover
+				);
+				--piko-button-tertiary-color-text-active: var(
+					--piko-button-secondary-color-text-active
+				);
 				--piko-button-tertiary-color-background: transparent;
-				--piko-button-tertiary-color-background-hover: light-dark(
-					var(--piko-palette-dynamic-6),
-					var(--piko-palette-dynamic-9)
+				--piko-button-tertiary-color-background-hover: var(
+					--piko-button-secondary-color-background-hover
 				);
-				--piko-button-tertiary-color-background-active: light-dark(
-					var(--piko-palette-dynamic-7),
-					var(--piko-palette-dynamic-8)
+				--piko-button-tertiary-color-background-active: var(
+					--piko-button-secondary-color-background-active
 				);
 
 				--piko-button-danger-color-text: light-dark(
@@ -413,10 +419,6 @@
 				);
 
 				--piko-button-gradient-hue-shift: 35;
-				--piko-button-tertiary-color-border: light-dark(
-					var(--piko-palette-dynamic-5),
-					var(--piko-palette-dynamic-6)
-				);
 
 				/* Typography */
 				--piko-t-body: var(--piko-fontsize-0);
@@ -1057,6 +1059,15 @@
 					),
 					var(--_piko-button-surface)
 				);
+				--_piko-button-raised-image:
+					var(--_piko-button-bevel), var(--_piko-button-drift);
+				--_piko-button-raised-shadow:
+					inset 0 1px 0 oklch(100% 0 0 / 0.25),
+					inset 0 -1px 0 oklch(0% 0 0 / 0.12),
+					0 1px 2px oklch(from var(--_piko-button-surface) 25% c h / 0.35);
+				--_piko-button-hover-shadow:
+					inset 0 1px 0 oklch(100% 0 0 / 0.25),
+					inset 0 -1px 0 oklch(0% 0 0 / 0.12);
 				-webkit-appearance: none;
 				appearance: none;
 				align-items: center;
@@ -1073,17 +1084,14 @@
 				font-weight: inherit;
 				color: var(--_piko-button-color-text);
 				background-color: var(--_piko-button-surface);
-				background-image: var(--_piko-button-bevel), var(--_piko-button-drift);
+				background-image: none;
 				background-size:
 					100% 100%,
 					220% 100%;
 				background-position:
 					0 0,
 					0 0;
-				box-shadow:
-					inset 0 1px 0 oklch(100% 0 0 / 0.25),
-					inset 0 -1px 0 oklch(0% 0 0 / 0.12),
-					0 1px 2px oklch(from var(--_piko-button-surface) 25% c h / 0.35);
+				box-shadow: none;
 				transition:
 					--_piko-button-surface 150ms,
 					color 150ms,
@@ -1105,6 +1113,34 @@
 						box-shadow 150ms,
 						background-position 400ms ease-out;
 				}
+			}
+
+			button:not(:where(.piko-neutral, .piko-link))::before,
+			.piko-button::before,
+			[class*="piko-button-"]::before {
+				content: "";
+				position: absolute;
+				inset: 0;
+				border: 1px solid transparent;
+				border-radius: inherit;
+				background: linear-gradient(
+						120deg,
+						var(--piko-button-secondary-color-border),
+						oklch(
+							from var(--piko-button-secondary-color-border) l c
+								calc(h + var(--piko-button-gradient-hue-shift))
+						)
+					)
+					border-box;
+				mask:
+					linear-gradient(#000 0 0) padding-box exclude,
+					linear-gradient(#000 0 0);
+				pointer-events: none;
+				transition: opacity 150ms;
+			}
+
+			::file-selector-button {
+				box-shadow: inset 0 0 0 1px var(--piko-button-secondary-color-border);
 			}
 
 			a.piko-button {
@@ -1143,9 +1179,15 @@
 				):focus-visible {
 				--_piko-button-surface: var(--_piko-button-hover-background);
 				color: var(--_piko-button-hover-text);
+				background-image: var(--_piko-button-raised-image);
 				background-position:
 					0 0,
 					100% 0;
+				box-shadow: var(--_piko-button-hover-shadow);
+
+				&::before {
+					opacity: 0;
+				}
 			}
 
 			button:not(:disabled, .piko-disabled):not(
@@ -1173,10 +1215,15 @@
 					oklch(100% 0 0 / 0) 60%
 				);
 				color: var(--_piko-button-active-text);
+				background-image: var(--_piko-button-raised-image);
 				background-position:
 					0 0,
 					100% 0;
 				box-shadow: inset 0 2px 3px oklch(0% 0 0 / 0.2);
+
+				&::before {
+					opacity: 0;
+				}
 			}
 
 			.piko-button--primary,
@@ -1195,6 +1242,13 @@
 				--_piko-button-active-background: var(
 					--piko-button-primary-color-background-active
 				);
+				--_piko-button-hover-shadow: var(--_piko-button-raised-shadow);
+				background-image: var(--_piko-button-raised-image);
+				box-shadow: var(--_piko-button-raised-shadow);
+
+				&::before {
+					content: none;
+				}
 			}
 
 			.piko-button--tertiary,
@@ -1213,28 +1267,9 @@
 				--_piko-button-active-background: var(
 					--piko-button-tertiary-color-background-active
 				);
-				background-image: none;
-				box-shadow: none;
 
 				&::before {
-					content: "";
-					position: absolute;
-					inset: 0;
-					border: 1px solid transparent;
-					border-radius: inherit;
-					background: linear-gradient(
-							120deg,
-							var(--piko-button-tertiary-color-border),
-							oklch(
-								from var(--piko-button-tertiary-color-border) l c
-									calc(h + var(--piko-button-gradient-hue-shift))
-							)
-						)
-						border-box;
-					mask:
-						linear-gradient(#000 0 0) padding-box exclude,
-						linear-gradient(#000 0 0);
-					pointer-events: none;
+					content: none;
 				}
 			}
 
@@ -1252,6 +1287,13 @@
 				--_piko-button-active-background: var(
 					--piko-button-danger-color-background-active
 				);
+				--_piko-button-hover-shadow: var(--_piko-button-raised-shadow);
+				background-image: var(--_piko-button-raised-image);
+				box-shadow: var(--_piko-button-raised-shadow);
+
+				&::before {
+					content: none;
+				}
 			}
 
 			button.piko-disabled,
@@ -1299,10 +1341,6 @@
 				--_piko-button-color-background: transparent;
 				--_piko-button-hover-background: transparent;
 				--_piko-button-active-background: transparent;
-
-				&::before {
-					display: none;
-				}
 			}
 
 			:is(button, .piko-button, [class*="piko-button-"]):is(
@@ -1311,6 +1349,10 @@
 			) {
 				background-image: none;
 				box-shadow: none;
+
+				&::before {
+					content: none;
+				}
 			}
 
 			.piko-button--destruction.piko-disabled,
