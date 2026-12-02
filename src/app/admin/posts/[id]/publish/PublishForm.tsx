@@ -8,6 +8,8 @@ import {
 	formatSlugDateSuffix,
 	parseDateTimeLocalAsDate,
 } from "@/lib/temporal";
+import HtmlValidationErrors from "@/components/Admin/HtmlValidationErrors";
+import type { HtmlValidationMessage } from "@/lib/html-validation";
 import type { PublishFormActionState } from "./actions";
 import styles from "./PublishForm.module.css";
 
@@ -20,6 +22,7 @@ interface PublishFormProps {
 	initialSlug: string;
 	initialPublishedAt: string;
 	isFirstPublish: boolean;
+	initialHtmlErrors?: HtmlValidationMessage[];
 }
 
 export default function PublishForm({
@@ -28,6 +31,7 @@ export default function PublishForm({
 	initialSlug,
 	initialPublishedAt,
 	isFirstPublish,
+	initialHtmlErrors,
 }: PublishFormProps) {
 	const [state, action, pending] = useActionState<
 		PublishFormActionState,
@@ -54,6 +58,8 @@ export default function PublishForm({
 		setPublishedAt(formatDateTimeLocalValue(new Date()));
 	}
 
+	const htmlErrors = state?.htmlErrors ?? initialHtmlErrors;
+
 	return (
 		<form action={action} className="piko-vstack">
 			{state?.message && (
@@ -61,6 +67,17 @@ export default function PublishForm({
 					{state.message}
 				</p>
 			)}
+
+			{htmlErrors?.length ? (
+				<div className="piko-vstack--small">
+					<HtmlValidationErrors errors={htmlErrors} blocks="publish" />
+					<p>
+						<Link href={`/admin/posts/${postId}/edit`}>
+							Fix the HTML in the editor
+						</Link>
+					</p>
+				</div>
+			) : null}
 
 			<label className={styles.field}>
 				<span>Slug</span>

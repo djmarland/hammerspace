@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAdminSessionUser } from "@/lib/admin-auth";
 import { getPostById } from "@/lib/posts";
+import { validatePostContent } from "@/lib/html-validation";
 import PostEditorForm from "@/components/Admin/PostEditorForm";
 import DangerZone from "./DangerZone";
 import {
@@ -47,6 +48,8 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
 		redirect("/admin/posts");
 	}
 
+	const initialHtmlErrors = await validatePostContent(post.content);
+
 	return (
 		<div className="piko-vstack">
 			<header className={styles.header}>
@@ -81,6 +84,8 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
 				submitLabel="Update Post"
 				mode="edit"
 				draftKey={`post-draft:${post.id}`}
+				isPublished={Boolean(post.publishedAt)}
+				initialHtmlErrors={initialHtmlErrors}
 				initialValues={{
 					title: post.title,
 					slug: post.slug,

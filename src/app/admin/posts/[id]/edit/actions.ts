@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { getAdminSessionUser } from "@/lib/admin-auth";
 import { slugBelongsToDifferentPost } from "@/lib/post-form-actions";
+import { validatePostContent } from "@/lib/html-validation";
+import { getPostById } from "@/lib/posts";
 import {
 	deletePostAction,
 	unpublishPostAction,
@@ -42,6 +44,18 @@ export async function updatePostFormAction(
 		return { errors: { slug: ["This slug is already in use."] } };
 	}
 
+	const htmlErrors = await validatePostContent(parsed.data.content);
+	if (htmlErrors.length) {
+		const post = await getPostById(postId);
+		if (post?.publishedAt) {
+			return {
+				htmlErrors,
+				message:
+					"This post is published, so it can't be saved until its HTML is valid.",
+			};
+		}
+	}
+
 	try {
 		await updatePostAction(postId, parsed.data);
 	} catch (error) {
@@ -50,7 +64,7 @@ export async function updatePostFormAction(
 
 	// Stay on the edit page after a successful save instead of redirecting;
 	// `saved` lets the form show a confirmation toast.
-	return { saved: true };
+	return { saved: true, htmlErrors };
 }
 
 /**

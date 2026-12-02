@@ -78,51 +78,51 @@ export default async function PostPage({ params }: PostPageProps) {
 	}
 
 	return (
-		<article>
-			<SiteTemplate
-				backdrop={
-					post.coverAsset && <CoverBackdrop coverAsset={post.coverAsset} />
-				}
-				header={
-					<SidePageHeader title={post.title}>
-						<div className={styles.metaRow}>
-							<div className={styles.meta}>
-								By <b>David Marland</b>
-								<br />
-								<PublicationDate date={post.publishedAt} /> ·{" "}
-								<ReadingTime wordCount={post.wordCount} />
-							</div>
+		<SiteTemplate
+			backdrop={
+				post.coverAsset && <CoverBackdrop coverAsset={post.coverAsset} />
+			}
+			header={
+				<SidePageHeader title={post.title}>
+					<div className={styles.metaRow}>
+						<div className={styles.meta}>
+							By <b>David Marland</b>
+							<br />
+							<PublicationDate date={post.publishedAt} /> ·{" "}
+							<ReadingTime wordCount={post.wordCount} />
 						</div>
-					</SidePageHeader>
-				}
-			>
-				{post.status === "DRAFT" ? (
-					<div data-state="warning" className="piko-state__box">
-						<p>This post is a DRAFT. This is not the final URL for sharing.</p>
 					</div>
-				) : (
-					post.publishedAt &&
-					!isPostPublic(post.publishedAt) && (
-						<div data-state="info" className="piko-state__box">
-							<p>
-								This post is scheduled for publication at{" "}
-								{new Date(post.publishedAt).toLocaleDateString("en-US", {
-									year: "numeric",
-									month: "short",
-									day: "numeric",
-									hour: "2-digit",
-									minute: "2-digit",
-									hour12: false,
-								})}
-							</p>
-						</div>
-					)
-				)}
+				</SidePageHeader>
+			}
+		>
+			{post.status === "DRAFT" ? (
+				<div data-state="warning" className="piko-state__box">
+					<p>This post is a DRAFT. This is not the final URL for sharing.</p>
+				</div>
+			) : (
+				post.publishedAt &&
+				!isPostPublic(post.publishedAt) && (
+					<div data-state="info" className="piko-state__box">
+						<p>
+							This post is scheduled for publication at{" "}
+							{new Date(post.publishedAt).toLocaleDateString("en-US", {
+								year: "numeric",
+								month: "short",
+								day: "numeric",
+								hour: "2-digit",
+								minute: "2-digit",
+								hour12: false,
+							})}
+						</p>
+					</div>
+				)
+			)}
 
+			<article aria-label={post.title}>
 				<PostBody post={post} />
-				<hr />
-				<PostNavigator currentPost={post} />
-			</SiteTemplate>
-		</article>
+			</article>
+			<hr />
+			<PostNavigator currentPost={post} />
+		</SiteTemplate>
 	);
 }

@@ -104,6 +104,11 @@ md.use({
 			];
 			return `<img ${attributes.filter(Boolean).join(" ")}>`;
 		},
+		tablecell({ tokens, header, align }) {
+			const tag = header ? "th" : "td";
+			const style = align ? ` style="text-align: ${align}"` : "";
+			return `<${tag}${style}>${this.parser.parseInline(tokens)}</${tag}>\n`;
+		},
 	},
 });
 

@@ -13,7 +13,7 @@ export default function SidePageHeader({
 	children,
 }: SidePageHeaderProps) {
 	return (
-		<header className={styles.header}>
+		<div className={styles.header}>
 			<div className={styles.logo}>
 				<Link href="/">
 					<Logo />
@@ -21,6 +21,6 @@ export default function SidePageHeader({
 			</div>
 			<h1 className="piko-t-h1">{title}</h1>
 			{children}
-		</header>
+		</div>
 	);
 }
