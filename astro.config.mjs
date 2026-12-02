@@ -4,6 +4,9 @@ import react from "@astrojs/react";
 import node from "@astrojs/node";
 import { Features } from "lightningcss";
 
+// Asset uploads are limited to 10 MB; the extra covers multipart framing.
+const ACTION_BODY_LIMIT_BYTES = 12 * 1024 * 1024;
+
 const fromRoot = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 export default defineConfig({
@@ -13,7 +16,10 @@ export default defineConfig({
 	adapter: node({ mode: "standalone" }),
 	integrations: [react()],
 	server: { host: true, port: 4321 },
-	security: { checkOrigin: false },
+	security: {
+		checkOrigin: false,
+		actionBodySizeLimit: ACTION_BODY_LIMIT_BYTES,
+	},
 	vite: {
 		css: {
 			transformer: "lightningcss",
@@ -24,10 +30,18 @@ export default defineConfig({
 		build: { cssMinify: "lightningcss" },
 		resolve: {
 			alias: [
+				{
+					find: /^@\/lib\/actions\/asset-actions$/,
+					replacement: fromRoot("./astro/shims/asset-actions.ts"),
+				},
 				{ find: /^@\/(.*)$/, replacement: `${fromRoot("./src")}/$1` },
 				{
 					find: /^next\/headers$/,
 					replacement: fromRoot("./astro/shims/next-headers.ts"),
+				},
+				{
+					find: /^next\/cache$/,
+					replacement: fromRoot("./astro/shims/next-cache.ts"),
 				},
 				{
 					find: /^next\/navigation$/,

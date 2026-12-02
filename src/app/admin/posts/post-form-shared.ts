@@ -1,5 +1,5 @@
 import type { ZodError } from "zod";
-import { postSchema, type PostFormValues } from "@/lib/post-form";
+import { postSchema } from "@/lib/post-form";
 
 /**
  * Shared helpers for the two Server Action adapters (`new/actions.ts` and
@@ -25,15 +25,13 @@ export function parsePostFormData(formData: FormData) {
 	});
 }
 
-export function fieldErrorsFrom(
-	error: ZodError<PostFormValues>,
+export function fieldErrorsFrom<T>(
+	error: ZodError<T>,
 ): Record<string, string[]> {
-	const { fieldErrors } = error.flatten();
 	const result: Record<string, string[]> = {};
-	for (const [key, value] of Object.entries(fieldErrors)) {
-		if (value) {
-			result[key] = value;
-		}
+	for (const issue of error.issues) {
+		const key = String(issue.path[0] ?? "");
+		(result[key] ??= []).push(issue.message);
 	}
 	return result;
 }

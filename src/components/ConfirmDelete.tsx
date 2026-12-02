@@ -12,9 +12,11 @@ interface ConfirmDeleteProps {
 	/**
 	 * A Server Action bound to whatever it needs to identify the item to
 	 * delete (e.g. `deletePostAction.bind(null, postId)`), supplied by the
-	 * page. Used directly as the confirmation `<form>`'s `action`.
+	 * page. Used directly as the confirmation `<form>`'s `action`. A string
+	 * is a URL to POST to instead, with `fields` sent as hidden inputs.
 	 */
-	deleteAction: (formData: FormData) => Promise<void>;
+	deleteAction: ((formData: FormData) => Promise<void>) | string;
+	fields?: Record<string, string>;
 
 	// trigger button props
 	buttonLabel?: string;
@@ -30,6 +32,7 @@ export default function ConfirmDelete({
 	message = "Delete this item?",
 	disabled = false,
 	deleteAction,
+	fields,
 	buttonLabel = "Delete",
 	buttonTitle,
 	buttonDisabled = false,
@@ -77,9 +80,13 @@ export default function ConfirmDelete({
 					<>
 						<form
 							action={deleteAction}
+							method={typeof deleteAction === "string" ? "post" : undefined}
 							onSubmit={handleSubmit}
 							className={styles.deleteForm}
 						>
+							{Object.entries(fields ?? {}).map(([name, value]) => (
+								<input key={name} type="hidden" name={name} value={value} />
+							))}
 							<button
 								type="submit"
 								className="piko-button--danger"
