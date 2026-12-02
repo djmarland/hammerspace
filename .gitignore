@@ -7,3 +7,6 @@ next-env.d.ts
 node_modules
 src/generated
 build/
+
+.astro/
+dist/
