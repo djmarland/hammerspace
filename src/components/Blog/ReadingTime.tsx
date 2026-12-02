@@ -11,7 +11,10 @@ import type { ChangeEvent } from "react";
 import Modal from "@/components/Molecules/Modal/Modal";
 import { readLocalStorage, writeLocalStorage } from "@/lib/local-storage";
 import {
+	calculateReadingMinutes,
 	calculateWordsPerMinute,
+	formatDuration,
+	normalizeWordsPerMinute,
 	readingSpeedStore,
 	readingTimerStore,
 	setReadingSpeed,
@@ -25,23 +28,6 @@ interface ReadingTimeProps {
 	defaultWordsPerMinute?: number;
 	storageKey?: string | string[];
 	variant?: "meta" | "footer";
-}
-
-function normalizeWordsPerMinute(value: number, fallback: number) {
-	if (!Number.isFinite(value)) {
-		return fallback;
-	}
-	return Math.max(1, Math.round(value));
-}
-
-function formatDuration(ms: number) {
-	const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-	const hours = Math.floor(totalSeconds / 3600);
-	const minutes = Math.floor((totalSeconds % 3600) / 60);
-	const seconds = totalSeconds % 60;
-	return [hours, minutes, seconds]
-		.map((value) => String(value).padStart(2, "0"))
-		.join(":");
 }
 
 export default function ReadingTime({
@@ -137,7 +123,7 @@ export default function ReadingTime({
 		? liveTickMs
 		: timerState.elapsedMs;
 
-	const readingMinutes = Math.max(1, Math.ceil(wordCount / wordsPerMinute));
+	const readingMinutes = calculateReadingMinutes(wordCount, wordsPerMinute);
 
 	const openDialog = useCallback(() => {
 		dialogRef.current?.showModal();

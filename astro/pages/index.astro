@@ -2,9 +2,9 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Site from "../components/Site";
 import Logo from "@/components/Atoms/Logo/Logo";
-import PostBody from "@/components/Blog/PostBody";
+import PostBodyStatic from "../components/PostBodyStatic";
 import CoverHeading from "@/components/Blog/CoverHeading";
-import ReadingTime from "@/components/Blog/ReadingTime";
+import ReadingTime from "../components/ReadingTime.astro";
 import { RssIcon } from "@/components/Icons/RssIcon.tsx";
 import { getLatestPublicPosts } from "@/lib/posts";
 import styles from "@/app/page.module.css";
@@ -46,7 +46,7 @@ Astro.response.headers.set(
 			<section class="section">
 				<div class={styles.postList}>
 					{posts.map((post) => (
-						<article class={styles.post}>
+						<article class={styles.post} data-wordcount={post.wordCount}>
 							<CoverHeading
 								coverAsset={post.coverAsset}
 								className="piko-vstack--small"
@@ -64,7 +64,7 @@ Astro.response.headers.set(
 									<ReadingTime wordCount={post.wordCount} />
 								</div>
 							</CoverHeading>
-							<PostBody post={post} demoteHeadings />
+							<PostBodyStatic post={post} demoteHeadings />
 						</article>
 					))}
 				</div>
