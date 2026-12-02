@@ -1,0 +1,16 @@
+---
+import ReadingTimeStatic from "@/components/Blog/ReadingTimeStatic";
+
+interface Props {
+	wordCount: number;
+	variant?: "meta" | "footer";
+}
+
+const { wordCount, variant } = Astro.props;
+---
+
+<ReadingTimeStatic wordCount={wordCount} variant={variant} />
+
+<script>
+	import "@/lib/reading-time-element";
+</script>
