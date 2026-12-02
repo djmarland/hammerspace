@@ -1,0 +1,53 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Site from "../components/Site";
+import MarkdownContent from "@/components/Blog/MarkdownContent";
+import SidePageHeader from "@/components/Blog/SidePageHeader";
+import Socials from "@/components/Molecules/Socials/Socials";
+import { isPostPublic } from "@/lib/blog";
+import { getPostBySlug } from "@/lib/posts";
+import profileUrl from "@/app/about/profile.jpeg?url";
+import styles from "@/app/about/page.module.css";
+
+const ABOUT_POST_SLUG = "my-life-in-webdev-10-2026";
+
+const post = await getPostBySlug(ABOUT_POST_SLUG);
+const publicPost =
+	post && post.status === "PUBLISHED" && isPostPublic(post.publishedAt)
+		? post
+		: null;
+
+Astro.response.headers.set(
+	"Cache-Control",
+	"public, max-age=60, stale-while-revalidate=600",
+);
+---
+
+<BaseLayout title="About | Hammerspace">
+	<Site pathname={Astro.url.pathname}>
+		<SidePageHeader slot="header" title="About">
+			<img
+				class={styles.profile}
+				src={profileUrl}
+				width="140"
+				height="140"
+				loading="lazy"
+				decoding="async"
+				alt="David, wearing sunglasses, a hat and white shirt"
+			/>
+		</SidePageHeader>
+		<div class="piko-prose">
+			<p>
+				Hello. My name is David Marland. I am a Web Developer, and have been
+				pushing pixels around since 1999.
+			</p>
+			{publicPost && (
+				<>
+					<Socials />
+					<MarkdownContent content={publicPost.content} />
+				</>
+			)}
+			<Socials />
+		</div>
+	</Site>
+</BaseLayout>

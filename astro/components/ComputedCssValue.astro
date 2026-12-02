@@ -1,0 +1,44 @@
+---
+interface Props {
+	propertyName: string;
+}
+
+const { propertyName } = Astro.props;
+---
+
+<computed-css-value data-property={propertyName}>—</computed-css-value>
+
+<script>
+	function resolveComputedCssValue(name: string) {
+		const rootStyle = getComputedStyle(document.documentElement);
+
+		if (!name.startsWith("--")) {
+			return rootStyle.getPropertyValue(name).trim() || "—";
+		}
+
+		const rawValue = rootStyle.getPropertyValue(name).trim();
+		if (!rawValue) return "—";
+
+		const probe = document.createElement("div");
+		probe.style.position = "absolute";
+		probe.style.visibility = "hidden";
+		probe.style.pointerEvents = "none";
+		probe.style.width = `var(${name})`;
+		document.body.append(probe);
+
+		const computedValue = getComputedStyle(probe).width.trim();
+		probe.remove();
+
+		return computedValue || rawValue;
+	}
+
+	class ComputedCssValue extends HTMLElement {
+		connectedCallback() {
+			this.textContent = resolveComputedCssValue(this.dataset.property ?? "");
+		}
+	}
+
+	if (!customElements.get("computed-css-value")) {
+		customElements.define("computed-css-value", ComputedCssValue);
+	}
+</script>
