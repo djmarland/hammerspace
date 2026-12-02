@@ -1,0 +1,20 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Site from "../components/Site";
+import SidePageHeader from "@/components/Blog/SidePageHeader";
+
+Astro.response.status = 404;
+---
+
+<BaseLayout title="Hammerspace" noindex>
+	<Site pathname={Astro.url.pathname}>
+		<SidePageHeader slot="header" title="Page not found" />
+		<div class="piko-prose">
+			<p>There's nothing at this address.</p>
+			<p>
+				Try the <a href="/posts">list of posts</a> or go back to the{" "}
+				<a href="/">homepage</a>.
+			</p>
+		</div>
+	</Site>
+</BaseLayout>

@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "astro/config";
+import { defineConfig, passthroughImageService } from "astro/config";
 import react from "@astrojs/react";
 import node from "@astrojs/node";
 import { Features } from "lightningcss";
@@ -14,6 +14,7 @@ export default defineConfig({
 	outDir: "./dist",
 	output: "server",
 	adapter: node({ mode: "standalone" }),
+	image: { service: passthroughImageService() },
 	integrations: [react()],
 	server: { host: true, port: 4321 },
 	security: {
