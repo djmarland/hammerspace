@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { PublicPostSummary } from "@/lib/posts";
 import MarkdownContent from "@/components/Blog/MarkdownContent";
 import ReadingTime from "@/components/Blog/ReadingTime";
@@ -14,9 +15,16 @@ interface PostBodyProps {
 	// post body's heading links point back to the post's own page, since
 	// this isn't it.
 	demoteHeadings?: boolean;
+	// Replaces the footer reading timer, e.g. with the server-rendered custom
+	// element on the Astro pages. Defaults to the React island Next uses.
+	readingTime?: ReactNode;
 }
 
-export default function PostBody({ post, demoteHeadings }: PostBodyProps) {
+export default function PostBody({
+	post,
+	demoteHeadings,
+	readingTime,
+}: PostBodyProps) {
 	return (
 		<div className={styles.body}>
 			<div className="markdown piko-prose">
@@ -27,7 +35,9 @@ export default function PostBody({ post, demoteHeadings }: PostBodyProps) {
 				/>
 				<Socials />
 			</div>
-			<ReadingTime wordCount={post.wordCount} variant="footer" />
+			{readingTime ?? (
+				<ReadingTime wordCount={post.wordCount} variant="footer" />
+			)}
 		</div>
 	);
 }

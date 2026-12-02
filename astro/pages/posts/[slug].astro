@@ -2,9 +2,9 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Site from "../../components/Site";
 import CoverBackdrop from "@/components/Blog/CoverBackdrop";
-import PostBody from "@/components/Blog/PostBody";
+import PostBodyStatic from "../../components/PostBodyStatic";
 import SidePageHeader from "@/components/Blog/SidePageHeader";
-import ReadingTime from "@/components/Blog/ReadingTime";
+import ReadingTime from "../../components/ReadingTime.astro";
 import { PostNavigatorLinks } from "@/components/Organisms/PostNavigator/PostNavigator.tsx";
 import { PublicationDate } from "@/components/Atoms/PublicationDate.tsx";
 import { isPostPublic } from "@/lib/blog";
@@ -82,8 +82,8 @@ Astro.response.headers.set(
 			)
 		)}
 
-		<article aria-label={post.title}>
-			<PostBody post={post} />
+		<article aria-label={post.title} data-wordcount={post.wordCount}>
+			<PostBodyStatic post={post} />
 		</article>
 		<hr />
 		<PostNavigatorLinks nextPost={nextPost} previousPost={previousPost} />

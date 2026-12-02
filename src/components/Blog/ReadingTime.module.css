@@ -34,3 +34,19 @@
 		inline-size: 10ch;
 	}
 }
+
+.stackedField {
+	display: grid;
+	gap: var(--piko-unit-half);
+}
+
+.toggle[hidden] {
+	display: none;
+}
+
+.trigger:disabled {
+	color: inherit;
+	cursor: text;
+	text-decoration: none;
+	opacity: 1;
+}
