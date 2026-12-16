@@ -403,6 +403,9 @@ export async function getPostById(postId: string) {
 			coverAsset: { select: selectedAssetSelect },
 			coverDarkAssetId: true,
 			coverDarkAsset: { select: selectedAssetSelect },
+			syndicatedAt: true,
+			mastodonUrl: true,
+			blueskyUrl: true,
 		},
 	});
 	if (!post) return post;

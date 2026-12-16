@@ -71,6 +71,22 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
 							</dd>
 						</>
 					)}
+					{post.mastodonUrl && (
+						<>
+							<dt>Mastodon:</dt>
+							<dd>
+								<a href={post.mastodonUrl}>View post</a>
+							</dd>
+						</>
+					)}
+					{post.blueskyUrl && (
+						<>
+							<dt>Bluesky:</dt>
+							<dd>
+								<a href={post.blueskyUrl}>View post</a>
+							</dd>
+						</>
+					)}
 				</dl>
 				<div className="piko-hstack">
 					<Link href={`/admin/posts/${post.id}/publish`}>

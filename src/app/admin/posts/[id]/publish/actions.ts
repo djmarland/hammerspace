@@ -45,6 +45,7 @@ export async function publishPostFormAction(
 	const parsed = publishSchema.safeParse({
 		slug: getString(formData, "slug"),
 		publishedAt: getString(formData, "publishedAt"),
+		announce: formData.get("announce") === "on",
 	});
 
 	if (!parsed.success) {

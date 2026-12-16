@@ -47,6 +47,9 @@ model Post {
   coverAsset   Asset?    @relation("PostCover", fields: [coverAssetId], references: [id], onDelete: SetNull)
   coverDarkAssetId String?
   coverDarkAsset   Asset?  @relation("PostCoverDark", fields: [coverDarkAssetId], references: [id], onDelete: SetNull)
+  syndicatedAt DateTime?
+  mastodonUrl  String?
+  blueskyUrl   String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 

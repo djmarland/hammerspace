@@ -4,6 +4,7 @@ import { getAdminSessionUser } from "@/lib/admin-auth";
 import { getPostById } from "@/lib/posts";
 import { formatDateTimeLocalValue } from "@/lib/temporal";
 import { validatePostContent } from "@/lib/html-validation";
+import { syndicationTargets } from "@/lib/syndication";
 import PublishForm from "./PublishForm";
 import { publishPostFormAction } from "./actions";
 
@@ -56,6 +57,7 @@ export default async function PublishPostPage({
 				initialPublishedAt={initialPublishedAt}
 				isFirstPublish={!post.publishedAt}
 				initialHtmlErrors={initialHtmlErrors}
+				announceTargets={post.syndicatedAt ? [] : syndicationTargets()}
 			/>
 		</div>
 	);
