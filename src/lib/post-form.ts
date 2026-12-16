@@ -24,6 +24,7 @@ export const postSchema = z.object({
 	// References an existing Asset's id, chosen via the AssetLibraryModal
 	// picker in PostEditorForm. Existence is checked server-side, not here.
 	coverAssetId: z.string().trim().optional().default(""),
+	coverDarkAssetId: z.string().trim().optional().default(""),
 });
 
 export type PostFormValues = z.infer<typeof postSchema>;

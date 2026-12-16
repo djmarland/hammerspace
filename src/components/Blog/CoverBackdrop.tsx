@@ -1,6 +1,6 @@
-import Image from "next/image";
 import type { PublicPostSummary } from "@/lib/posts";
 import styles from "./CoverBackdrop.module.css";
+import CoverImage from "./CoverImage";
 
 interface CoverBackdropProps {
 	coverAsset: NonNullable<PublicPostSummary["coverAsset"]>;
@@ -14,12 +14,11 @@ export default function CoverBackdrop({ coverAsset }: CoverBackdropProps) {
 	return (
 		<div className={styles.backdrop} aria-hidden="true">
 			<div className={styles.image}>
-				<Image
-					src={coverAsset.url}
-					alt=""
-					fill
+				<CoverImage
+					cover={coverAsset}
 					preload
 					sizes="(max-width: 56rem) 100vw, 66vw"
+					backgroundWidth={1200}
 					className={styles.fit}
 				/>
 			</div>

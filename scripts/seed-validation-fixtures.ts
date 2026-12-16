@@ -12,6 +12,7 @@ const prisma = new PrismaClient({ adapter });
 
 const SLUG = "html-validation-kitchen-sink";
 const COVER_FILENAME = "html-validation-kitchen-sink-cover.jpg";
+const COVER_DARK_FILENAME = "html-validation-kitchen-sink-cover-dark.jpg";
 
 async function main() {
 	const content = readFileSync(
@@ -31,12 +32,25 @@ async function main() {
 		},
 	});
 
+	const coverDark = await prisma.asset.upsert({
+		where: { filename: COVER_DARK_FILENAME },
+		update: {},
+		create: {
+			title: "Kitchen sink dark cover",
+			alt: "A placeholder dark mode cover image",
+			filename: COVER_DARK_FILENAME,
+			mimeType: "image/jpeg",
+			size: 1024,
+		},
+	});
+
 	const post = {
 		title: "HTML validation kitchen sink",
 		summary: "Every Markdown feature the renderer supports.",
 		content,
 		publishedAt: new Date("2026-01-01T12:00:00Z"),
 		coverAssetId: cover.id,
+		coverDarkAssetId: coverDark.id,
 	};
 
 	await prisma.post.upsert({

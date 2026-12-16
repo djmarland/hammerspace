@@ -22,6 +22,7 @@ export function parsePostFormData(formData: FormData) {
 		summary: getString(formData, "summary"),
 		content: getString(formData, "content"),
 		coverAssetId: getString(formData, "coverAssetId"),
+		coverDarkAssetId: getString(formData, "coverDarkAssetId"),
 	});
 }
 

@@ -35,6 +35,7 @@ interface PostEditorFormProps {
 	submitLabel: string;
 	initialValues?: Partial<PostFormValues>;
 	initialCoverAsset?: SelectedAsset | null;
+	initialCoverDarkAsset?: SelectedAsset | null;
 	/** localStorage key under which the work-in-progress draft is kept. */
 	draftKey: string;
 	mode: "create" | "edit";
@@ -54,6 +55,7 @@ export default function PostEditorForm({
 	submitLabel,
 	initialValues,
 	initialCoverAsset,
+	initialCoverDarkAsset,
 	draftKey,
 	isPublished = false,
 	initialHtmlErrors,
@@ -85,6 +87,9 @@ export default function PostEditorForm({
 	const [content, setContent] = useState(initialValues?.content ?? "");
 	const [coverAsset, setCoverAsset] = useState<SelectedAsset | null>(
 		initialCoverAsset ?? null,
+	);
+	const [coverDarkAsset, setCoverDarkAsset] = useState<SelectedAsset | null>(
+		initialCoverDarkAsset ?? null,
 	);
 
 	// The preview re-renders the whole Markdown document, so it trails the
@@ -120,7 +125,9 @@ export default function PostEditorForm({
 			storedDraft.slug !== (initialValues?.slug ?? "") ||
 			storedDraft.summary !== (initialValues?.summary ?? "") ||
 			storedDraft.content !== (initialValues?.content ?? "") ||
-			(storedDraft.coverAsset?.id ?? "") !== (initialCoverAsset?.id ?? ""))
+			(storedDraft.coverAsset?.id ?? "") !== (initialCoverAsset?.id ?? "") ||
+			(storedDraft.coverDarkAsset?.id ?? "") !==
+				(initialCoverDarkAsset?.id ?? ""))
 			? storedDraft
 			: null;
 
@@ -132,6 +139,7 @@ export default function PostEditorForm({
 		setContent(pendingDraft.content);
 		setPreviewContent(pendingDraft.content);
 		setCoverAsset(pendingDraft.coverAsset);
+		setCoverDarkAsset(pendingDraft.coverDarkAsset);
 		markDirty();
 		setDraftResolved(true);
 	}
@@ -152,7 +160,15 @@ export default function PostEditorForm({
 	useEffect(() => {
 		if (!isDirty || pendingDraft) return;
 		const timeout = setTimeout(
-			() => saveDraft({ title, slug, summary, content, coverAsset }),
+			() =>
+				saveDraft({
+					title,
+					slug,
+					summary,
+					content,
+					coverAsset,
+					coverDarkAsset,
+				}),
 			DRAFT_SAVE_DELAY_MS,
 		);
 		return () => clearTimeout(timeout);
@@ -164,6 +180,7 @@ export default function PostEditorForm({
 		summary,
 		content,
 		coverAsset,
+		coverDarkAsset,
 		saveDraft,
 	]);
 
@@ -319,54 +336,33 @@ export default function PostEditorForm({
 			</div>
 
 			<div className="piko-page-container">
-				<div className={styles.field}>
-					<span>Cover image</span>
-					<input
-						type="hidden"
-						name="coverAssetId"
-						value={coverAsset?.id || ""}
+				<CoverPicker
+					label="Cover image"
+					name="coverAssetId"
+					asset={coverAsset}
+					error={state?.errors?.coverAssetId?.[0]}
+					onChange={(asset) => {
+						setCoverAsset(asset);
+						if (!asset) setCoverDarkAsset(null);
+						handleEdit();
+					}}
+				/>
+				{coverAsset ? (
+					<CoverPicker
+						label="Dark mode cover image"
+						name="coverDarkAssetId"
+						asset={coverDarkAsset}
+						dark
+						help="Optional. Shown instead of the cover in dark mode, in browsers that support light-dark() images."
+						error={state?.errors?.coverDarkAssetId?.[0]}
+						onChange={(asset) => {
+							setCoverDarkAsset(asset);
+							handleEdit();
+						}}
 					/>
-					{coverAsset && (
-						<div className={styles.coverPreview}>
-							<Image
-								src={coverAsset.url}
-								alt={coverAsset.alt}
-								fill
-								sizes="320px"
-								className={styles.coverPreviewImage}
-							/>
-						</div>
-					)}
-					<div className="piko-hstack">
-						<AssetLibraryModal
-							triggerLabel={
-								coverAsset ? "Change cover image" : "Choose cover image"
-							}
-							filter="image"
-							onSelect={(asset) => {
-								setCoverAsset(asset);
-								handleEdit();
-							}}
-						/>
-						{coverAsset && (
-							<button
-								type="button"
-								className="piko-button"
-								onClick={() => {
-									setCoverAsset(null);
-									handleEdit();
-								}}
-							>
-								Remove
-							</button>
-						)}
-					</div>
-					{state?.errors?.coverAssetId && (
-						<span className={styles.fieldError}>
-							{state.errors.coverAssetId[0]}
-						</span>
-					)}
-				</div>
+				) : (
+					<input type="hidden" name="coverDarkAssetId" value="" />
+				)}
 
 				<div className={styles.actions}>
 					<div className={cx("piko-page-container", styles.actionsInner)}>
@@ -381,5 +377,65 @@ export default function PostEditorForm({
 				</div>
 			</div>
 		</form>
+	);
+}
+
+interface CoverPickerProps {
+	label: string;
+	name: string;
+	asset: SelectedAsset | null;
+	dark?: boolean;
+	help?: string;
+	error?: string;
+	onChange: (asset: SelectedAsset | null) => void;
+}
+
+function CoverPicker({
+	label,
+	name,
+	asset,
+	dark,
+	help,
+	error,
+	onChange,
+}: CoverPickerProps) {
+	const noun = label.toLowerCase();
+	return (
+		<div className={styles.field}>
+			<span>{label}</span>
+			{help && <span className={styles.helpText}>{help}</span>}
+			<input type="hidden" name={name} value={asset?.id || ""} />
+			{asset && (
+				<div
+					className={styles.coverPreview}
+					data-theme={dark ? "dark" : undefined}
+				>
+					<Image
+						src={asset.url}
+						alt={asset.alt}
+						fill
+						sizes="320px"
+						className={styles.coverPreviewImage}
+					/>
+				</div>
+			)}
+			<div className="piko-hstack">
+				<AssetLibraryModal
+					triggerLabel={asset ? `Change ${noun}` : `Choose ${noun}`}
+					filter="image"
+					onSelect={onChange}
+				/>
+				{asset && (
+					<button
+						type="button"
+						className="piko-button"
+						onClick={() => onChange(null)}
+					>
+						Remove
+					</button>
+				)}
+			</div>
+			{error && <span className={styles.fieldError}>{error}</span>}
+		</div>
 	);
 }

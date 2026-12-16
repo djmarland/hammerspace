@@ -53,6 +53,7 @@ function buildPostWriteData(values: PostFormValues) {
 		summary: values.summary,
 		content: values.content,
 		coverAssetId: values.coverAssetId || null,
+		coverDarkAssetId: (values.coverAssetId && values.coverDarkAssetId) || null,
 	};
 }
 
