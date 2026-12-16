@@ -23,6 +23,7 @@ interface PublishFormProps {
 	initialPublishedAt: string;
 	isFirstPublish: boolean;
 	initialHtmlErrors?: HtmlValidationMessage[];
+	announceTargets: string[];
 }
 
 export default function PublishForm({
@@ -32,6 +33,7 @@ export default function PublishForm({
 	initialPublishedAt,
 	isFirstPublish,
 	initialHtmlErrors,
+	announceTargets,
 }: PublishFormProps) {
 	const [state, action, pending] = useActionState<
 		PublishFormActionState,
@@ -121,6 +123,13 @@ export default function PublishForm({
 					</span>
 				)}
 			</label>
+
+			{announceTargets.length > 0 && (
+				<label className={styles.check}>
+					<input type="checkbox" name="announce" defaultChecked />
+					Post the link to {announceTargets.join(" and ")} when it goes live
+				</label>
+			)}
 
 			<div className="piko-hstack">
 				<button

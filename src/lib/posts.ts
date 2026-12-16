@@ -49,6 +49,8 @@ export interface PublicPostSummary {
 export interface PublicPostDetail extends PublicPostSummary {
 	createdAt: Date;
 	updatedAt: Date;
+	mastodonUrl: string | null;
+	blueskyUrl: string | null;
 }
 
 export interface PaginatedPosts<T> {
@@ -96,6 +98,8 @@ const publicPostSelect = {
 	coverDarkAsset: { select: { filename: true } },
 	createdAt: true,
 	updatedAt: true,
+	mastodonUrl: true,
+	blueskyUrl: true,
 } satisfies Prisma.PostSelect;
 
 type PublicPostRecord = Prisma.PostGetPayload<{
@@ -231,6 +235,8 @@ export async function getPostBySlug(slug: string) {
 		...mapPublicPost(post),
 		createdAt: post.createdAt,
 		updatedAt: post.updatedAt,
+		mastodonUrl: post.mastodonUrl,
+		blueskyUrl: post.blueskyUrl,
 	} satisfies PublicPostDetail;
 }
 
@@ -403,6 +409,9 @@ export async function getPostById(postId: string) {
 			coverAsset: { select: selectedAssetSelect },
 			coverDarkAssetId: true,
 			coverDarkAsset: { select: selectedAssetSelect },
+			syndicatedAt: true,
+			mastodonUrl: true,
+			blueskyUrl: true,
 		},
 	});
 	if (!post) return post;

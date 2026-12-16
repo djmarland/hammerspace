@@ -2,3 +2,9 @@
 	display: grid;
 	gap: 0.45rem;
 }
+
+.check {
+	display: flex;
+	align-items: center;
+	gap: var(--piko-gap-text);
+}

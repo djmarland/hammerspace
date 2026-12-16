@@ -1,4 +1,5 @@
 import type { PublicPostSummary } from "@/lib/posts";
+import type { DiscussLinksProps } from "@/components/Blog/DiscussLinks";
 import MarkdownContent from "@/components/Blog/MarkdownContent";
 import ReadingTime from "@/components/Blog/ReadingTime";
 import Socials from "@/components/Molecules/Socials/Socials";
@@ -14,9 +15,14 @@ interface PostBodyProps {
 	// post body's heading links point back to the post's own page, since
 	// this isn't it.
 	demoteHeadings?: boolean;
+	discussion?: DiscussLinksProps;
 }
 
-export default function PostBody({ post, demoteHeadings }: PostBodyProps) {
+export default function PostBody({
+	post,
+	demoteHeadings,
+	discussion,
+}: PostBodyProps) {
 	return (
 		<div className={styles.body}>
 			<div className="markdown piko-prose">
@@ -25,7 +31,7 @@ export default function PostBody({ post, demoteHeadings }: PostBodyProps) {
 					demoteHeadings={demoteHeadings}
 					headingLinkBase={demoteHeadings ? `/posts/${post.slug}` : undefined}
 				/>
-				<Socials />
+				<Socials discussion={discussion} />
 			</div>
 			<ReadingTime wordCount={post.wordCount} variant="footer" />
 		</div>

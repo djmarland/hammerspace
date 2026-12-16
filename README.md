@@ -102,6 +102,15 @@ Copy `.env.example` and set these values for both development and production:
 - `TWEETS_MEDIA_URL` (public base URL of the archive's media folder -
   `http://localhost/tweet-media` locally, `https://assets.hammerspace.co.uk/tweets`
   in production/beta)
+- `MASTODON_URL` and `MASTODON_ACCESS_TOKEN` (optional; the instance's base URL
+  and an access token with the `write:statuses` scope)
+- `BLUESKY_IDENTIFIER` and `BLUESKY_APP_PASSWORD` (optional; your handle and an
+  app password). `BLUESKY_SERVICE` defaults to `https://bsky.social`
+
+When a post goes live, the app posts its link to whichever of Mastodon and
+Bluesky are configured, and links them from the post's admin page. Set these in
+production only: on beta or locally, publishing a test post would post it to
+your real accounts.
 
 Generate secrets with:
 

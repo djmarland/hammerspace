@@ -46,6 +46,7 @@ export const publishSchema = z
 				"Slug must use lowercase letters, numbers, and hyphens only.",
 			),
 		publishedAt: z.string().trim().min(1, "Choose a publish date and time."),
+		announce: z.boolean(),
 	})
 	.superRefine((values, ctx) => {
 		if (!isValidDateTimeLocal(values.publishedAt)) {

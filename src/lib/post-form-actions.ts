@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getAdminSessionUser } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import {
@@ -7,6 +8,7 @@ import {
 	parseDateTimeLocalAsDate,
 } from "@/lib/temporal";
 import type { PostFormValues, PublishFormValues } from "@/lib/post-form";
+import { runSyndication } from "@/lib/syndication";
 
 export async function ensureAdminSession() {
 	return getAdminSessionUser();
@@ -145,6 +147,7 @@ export async function publishPostAction(
 			id: true,
 			slug: true,
 			publishedAt: true,
+			syndicatedAt: true,
 		},
 	});
 	if (!existingPost) {
@@ -156,12 +159,22 @@ export async function publishPostAction(
 		? values.slug
 		: await buildUniquePublishSlug(values.slug, publishDate, postId);
 
+	const skipSyndication = !values.announce && !existingPost.syndicatedAt;
+
 	await prisma.post.update({
 		where: { id: postId },
-		data: { publishedAt: publishDate, slug },
+		data: {
+			publishedAt: publishDate,
+			slug,
+			...(skipSyndication ? { syndicatedAt: nowDate() } : {}),
+		},
 	});
 
 	revalidatePostPaths([existingPost.slug, slug]);
+
+	if (values.announce && publishDate <= nowDate()) {
+		after(runSyndication);
+	}
 
 	return { slug };
 }
