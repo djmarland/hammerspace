@@ -119,7 +119,13 @@ export default async function PostPage({ params }: PostPageProps) {
 			)}
 
 			<article aria-label={post.title}>
-				<PostBody post={post} />
+				<PostBody
+					post={post}
+					discussion={{
+						mastodonUrl: post.mastodonUrl,
+						blueskyUrl: post.blueskyUrl,
+					}}
+				/>
 			</article>
 			<hr />
 			<PostNavigator currentPost={post} />
