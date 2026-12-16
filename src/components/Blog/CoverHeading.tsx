@@ -1,7 +1,7 @@
-import Image from "next/image";
 import type { ElementType, ReactNode } from "react";
 import { cx } from "@/components/cx";
 import type { PublicPostSummary } from "@/lib/posts";
+import CoverImage from "./CoverImage";
 import styles from "./CoverHeading.module.css";
 
 interface CoverHeadingProps {
@@ -35,12 +35,10 @@ export default function CoverHeading({
 			)}
 		>
 			{coverAsset && (
-				<Image
-					src={coverAsset.url}
-					alt=""
-					aria-hidden="true"
-					fill
+				<CoverImage
+					cover={coverAsset}
 					sizes="(max-width: 56rem) 100vw, min(66vw, 720px)"
+					backgroundWidth={720}
 					className={styles.cover}
 				/>
 			)}

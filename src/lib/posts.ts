@@ -37,6 +37,7 @@ export interface PublicPostSummary {
 	publishedAt: Date | null;
 	coverAsset: {
 		url: string;
+		darkUrl: string | null;
 		alt: string;
 		mimeType: string;
 		size: number;
@@ -92,6 +93,7 @@ const publicPostSelect = {
 	coverAsset: {
 		select: { filename: true, alt: true, mimeType: true, size: true },
 	},
+	coverDarkAsset: { select: { filename: true } },
 	createdAt: true,
 	updatedAt: true,
 } satisfies Prisma.PostSelect;
@@ -134,6 +136,9 @@ function mapPublicPost(record: PublicPostRecord): PublicPostSummary {
 		coverAsset: record.coverAsset
 			? {
 					url: buildPublicUrl(record.coverAsset.filename),
+					darkUrl: record.coverDarkAsset
+						? buildPublicUrl(record.coverDarkAsset.filename)
+						: null,
 					alt: record.coverAsset.alt,
 					mimeType: record.coverAsset.mimeType,
 					size: record.coverAsset.size,
@@ -363,6 +368,24 @@ export async function getAdminDashboardPosts(recentLimit = 4) {
 	};
 }
 
+const selectedAssetSelect = {
+	id: true,
+	filename: true,
+	alt: true,
+	title: true,
+} satisfies Prisma.AssetSelect;
+
+function toSelectedAsset(
+	asset: Prisma.AssetGetPayload<{ select: typeof selectedAssetSelect }>,
+) {
+	return {
+		id: asset.id,
+		url: buildPublicUrl(asset.filename),
+		alt: asset.alt,
+		title: asset.title,
+	};
+}
+
 export async function getPostById(postId: string) {
 	await requireAdminSession();
 	const post = await prisma.post.findUnique({
@@ -377,23 +400,17 @@ export async function getPostById(postId: string) {
 			createdAt: true,
 			updatedAt: true,
 			coverAssetId: true,
-			coverAsset: {
-				select: { id: true, filename: true, alt: true, title: true },
-			},
+			coverAsset: { select: selectedAssetSelect },
+			coverDarkAssetId: true,
+			coverDarkAsset: { select: selectedAssetSelect },
 		},
 	});
 	if (!post) return post;
 
-	const { coverAsset, ...rest } = post;
+	const { coverAsset, coverDarkAsset, ...rest } = post;
 	return {
 		...rest,
-		coverAsset: coverAsset
-			? {
-					id: coverAsset.id,
-					url: buildPublicUrl(coverAsset.filename),
-					alt: coverAsset.alt,
-					title: coverAsset.title,
-				}
-			: null,
+		coverAsset: coverAsset && toSelectedAsset(coverAsset),
+		coverDarkAsset: coverDarkAsset && toSelectedAsset(coverDarkAsset),
 	};
 }

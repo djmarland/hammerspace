@@ -1,0 +1,22 @@
+.themed {
+	position: absolute;
+	inset: 0;
+	display: none;
+	background: var(--cover-image) center / cover no-repeat;
+}
+
+@supports (
+	background-image: light-dark(
+			linear-gradient(#fff, #fff),
+			linear-gradient(#000, #000)
+		)
+) {
+	.themed {
+		display: block;
+	}
+
+	/* Lazy images that are never rendered are never fetched. */
+	.fallback {
+		display: none;
+	}
+}

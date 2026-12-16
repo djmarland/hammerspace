@@ -9,6 +9,7 @@ export interface PostDraftFields {
 	summary: string;
 	content: string;
 	coverAsset: SelectedAsset | null;
+	coverDarkAsset: SelectedAsset | null;
 }
 
 export interface PostDraft extends PostDraftFields {
@@ -55,6 +56,7 @@ function parse(raw: string | null): PostDraft | null {
 				summary: typeof value.summary === "string" ? value.summary : "",
 				content: value.content,
 				coverAsset: value.coverAsset ?? null,
+				coverDarkAsset: value.coverDarkAsset ?? null,
 				savedAt: value.savedAt,
 			};
 		}

@@ -32,9 +32,15 @@
 	height: 100%;
 	object-fit: cover;
 	pointer-events: none;
-	opacity: light-dark(0.85, 0.65);
-	/* Fade out towards the bottom-left, where the text sits. */
-	mask-image: linear-gradient(to top right, transparent 15%, #000 85%);
+	/*
+	 * Fade out towards the bottom-left, where the text sits. The mask's alpha
+	 * stands in for opacity, which light-dark() can't set.
+	 */
+	mask-image: linear-gradient(
+		to top right,
+		transparent 15%,
+		light-dark(rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.65)) 85%
+	);
 }
 
 /*

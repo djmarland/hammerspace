@@ -92,8 +92,10 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
 					summary: post.summary,
 					content: post.content,
 					coverAssetId: post.coverAssetId || "",
+					coverDarkAssetId: post.coverDarkAssetId || "",
 				}}
 				initialCoverAsset={post.coverAsset}
+				initialCoverDarkAsset={post.coverDarkAsset}
 			/>
 
 			<DangerZone
