@@ -1,7 +1,5 @@
 import type { PublicPostSummary } from "@/lib/posts";
-import DiscussLinks, {
-	type DiscussLinksProps,
-} from "@/components/Blog/DiscussLinks";
+import type { DiscussLinksProps } from "@/components/Blog/DiscussLinks";
 import MarkdownContent from "@/components/Blog/MarkdownContent";
 import ReadingTime from "@/components/Blog/ReadingTime";
 import Socials from "@/components/Molecules/Socials/Socials";
@@ -33,8 +31,7 @@ export default function PostBody({
 					demoteHeadings={demoteHeadings}
 					headingLinkBase={demoteHeadings ? `/posts/${post.slug}` : undefined}
 				/>
-				{discussion && <DiscussLinks {...discussion} />}
-				<Socials />
+				<Socials discussion={discussion} />
 			</div>
 			<ReadingTime wordCount={post.wordCount} variant="footer" />
 		</div>
