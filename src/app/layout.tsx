@@ -52,6 +52,9 @@ export const metadata: Metadata = {
 	description: site.description,
 	openGraph: { siteName: site.name, description: site.description },
 	twitter: { card: "summary" },
+	// Send the full page URL to HTTPS sites we link to (browsers default to
+	// just the origin), so they can see which post sent a visitor their way.
+	referrer: "no-referrer-when-downgrade",
 	icons: {
 		// favicon.ico must declare a fixed size, or Chrome prefers it over the SVG.
 		icon: [
