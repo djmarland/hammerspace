@@ -1,7 +1,7 @@
 import { getAdminSessionUser } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { type ImageDimensions, optimizedImageFilenames } from "@/lib/markdown";
-import { buildPublicUrl, measureUploadedImage } from "@/lib/storage";
+import { buildPublicUrl } from "@/lib/storage";
 
 export interface AssetSummary {
 	id: string;
@@ -63,8 +63,7 @@ export async function getAssetById(id: string) {
 	return prisma.asset.findUnique({ where: { id } });
 }
 
-// Sizes of the images used in the given Markdown, for renderMarkdown(). Assets
-// uploaded before sizes were recorded are measured on first use and saved.
+// Sizes of the images used in the given Markdown, for renderMarkdown().
 export async function getImageDimensions(
 	...contents: string[]
 ): Promise<ImageDimensions> {
@@ -73,21 +72,16 @@ export async function getImageDimensions(
 		return {};
 	}
 	const assets = await prisma.asset.findMany({
-		where: { filename: { in: filenames } },
-		select: { id: true, filename: true, width: true, height: true },
+		where: {
+			filename: { in: filenames },
+			width: { not: null },
+			height: { not: null },
+		},
+		select: { filename: true, width: true, height: true },
 	});
-	const entries = await Promise.all(
-		assets.map(async ({ id, filename, width, height }) => {
-			if (width !== null && height !== null) {
-				return [[filename, { width, height }] as const];
-			}
-			const dimensions = await measureUploadedImage(filename);
-			if (!dimensions) {
-				return [];
-			}
-			await prisma.asset.update({ where: { id }, data: dimensions });
-			return [[filename, dimensions] as const];
-		}),
+	return Object.fromEntries(
+		assets.flatMap(({ filename, width, height }) =>
+			width !== null && height !== null ? [[filename, { width, height }]] : [],
+		),
 	);
-	return Object.fromEntries(entries.flat());
 }

@@ -31,23 +31,15 @@ function resolveExtension(file: File): string {
 	return EXTENSION_BY_MIME_TYPE[file.type] ?? "";
 }
 
-export interface ImageSize {
-	width: number;
-	height: number;
-}
-
-async function measureImage(input: Buffer | string): Promise<ImageSize | null> {
+async function measureImage(
+	input: Buffer,
+): Promise<{ width: number; height: number } | null> {
 	try {
 		const { autoOrient } = await sharp(input).metadata();
 		return { width: autoOrient.width, height: autoOrient.height };
 	} catch {
 		return null;
 	}
-}
-
-export async function measureUploadedImage(filename: string) {
-	const uploadDir = process.env.UPLOAD_DIR;
-	return uploadDir ? measureImage(path.join(uploadDir, filename)) : null;
 }
 
 export async function writeUploadedFile(file: File): Promise<{
