@@ -1,5 +1,5 @@
 import { HtmlValidate } from "html-validate";
-import { renderMarkdown } from "@/lib/markdown";
+import { optimizedImageFilenames, renderMarkdown } from "@/lib/markdown";
 
 export type HtmlValidationMessage = {
 	ruleId: string;
@@ -55,7 +55,16 @@ const POST_DOCUMENT_START =
 const POST_DOCUMENT_END = "</article></main></body></html>";
 
 export function validatePostContent(markdown: string) {
-	const rendered = renderMarkdown(markdown, { optimizeImages: true });
+	const imageDimensions = Object.fromEntries(
+		optimizedImageFilenames(markdown).map((filename) => [
+			filename,
+			{ width: 1200, height: 800 },
+		]),
+	);
+	const rendered = renderMarkdown(markdown, {
+		optimizeImages: true,
+		imageDimensions,
+	});
 	const start = POST_DOCUMENT_START.length;
 	return validate(`${POST_DOCUMENT_START}${rendered}${POST_DOCUMENT_END}`, [
 		start,

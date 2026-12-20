@@ -37,12 +37,25 @@ function addSelfLinksToHeadings(html: string) {
 // to go through next/image's optimiser. Set per-render like headingLinkBase.
 let optimizeImages = false;
 
+export type ImageDimensions = Record<string, { width: number; height: number }>;
+
+// Real sizes of the optimisable images, keyed by asset filename. Set
+// per-render like headingLinkBase.
+let imageDimensions: ImageDimensions = {};
+
 // Only images on this host are allowed by images.remotePatterns in
 // next.config.js, so only they can be optimised.
 const OPTIMIZED_IMAGE_HOST = "https://assets.hammerspace.co.uk/";
 
-// Roughly the width of the post content column.
-const IMAGE_SIZES = "(max-width: 56rem) 100vw, 720px";
+function assetFilename(href: string) {
+	return new URL(href).pathname.split("/").pop() ?? "";
+}
+
+// Display width: the image's own width, but no wider than the post content
+// column (two thirds of the viewport, or all of it once stacked).
+function imageSizes(width: number) {
+	return `(max-width: 56rem) min(${width}px, 100vw), min(${width}px, 67vw)`;
+}
 
 function escapeAttribute(value: string) {
 	return value
@@ -78,25 +91,33 @@ md.use(gfmHeadingId({ prefix: "h-" }), {
 
 // Markdown images can't use the <Image> component, so ask next/image for the
 // props it would use (optimiser URL and srcset) and build the tag by hand.
-// The image's real dimensions aren't known, so width/height are only there to
-// satisfy the API and are not emitted.
+// Without the image's real size the srcset's w descriptors would claim widths
+// the optimiser never upscales to, and the browser would shrink the image to
+// fit them, so images with no known size are left as they are.
 md.use({
 	renderer: {
 		image({ href, title, text }) {
 			if (!optimizeImages || !href.startsWith(OPTIMIZED_IMAGE_HOST)) {
 				return false;
 			}
+			const dimensions = imageDimensions[assetFilename(href)];
+			if (!dimensions) {
+				return false;
+			}
+			const sizes = imageSizes(dimensions.width);
 			const { props } = getImageProps({
 				src: href,
 				alt: text,
-				width: 1200,
-				height: 800,
-				sizes: IMAGE_SIZES,
+				width: dimensions.width,
+				height: dimensions.height,
+				sizes,
 			});
 			const attributes = [
 				`src="${escapeAttribute(String(props.src))}"`,
 				props.srcSet && `srcset="${escapeAttribute(props.srcSet)}"`,
-				props.srcSet && `sizes="${escapeAttribute(IMAGE_SIZES)}"`,
+				props.srcSet && `sizes="${escapeAttribute(sizes)}"`,
+				`width="${dimensions.width}"`,
+				`height="${dimensions.height}"`,
 				`alt="${escapeAttribute(text)}"`,
 				title && `title="${escapeAttribute(title)}"`,
 				'loading="lazy"',
@@ -199,6 +220,9 @@ interface RenderMarkdownOptions {
 	// (resized, modern formats, cached) instead of as-is. Leave off for
 	// output that leaves the site, such as the RSS feed.
 	optimizeImages?: boolean;
+	// Real sizes of the content's images (see getImageDimensions()). Only
+	// images listed here are optimised.
+	imageDimensions?: ImageDimensions;
 }
 
 export function renderMarkdown(
@@ -207,11 +231,24 @@ export function renderMarkdown(
 		headingOffset = 0,
 		headingLinkBase: linkBase = "",
 		optimizeImages: optimize = false,
+		imageDimensions: dimensions = {},
 	}: RenderMarkdownOptions = {},
 ) {
 	headingLinkBase = linkBase;
 	optimizeImages = optimize;
+	imageDimensions = dimensions;
 	// parse is synchronous by default unless async is enabled in options/extensions
 	const html = md.parse(content, { async: false }) as string;
 	return shiftHeadingLevels(html, headingOffset);
+}
+
+// Filenames of the images in the content that can be optimised.
+export function optimizedImageFilenames(content: string) {
+	const filenames = new Set<string>();
+	md.walkTokens(md.lexer(content), (token) => {
+		if (token.type === "image" && token.href.startsWith(OPTIMIZED_IMAGE_HOST)) {
+			filenames.add(assetFilename(token.href));
+		}
+	});
+	return [...filenames];
 }

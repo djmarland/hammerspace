@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Asset" ADD COLUMN "height" INTEGER;
+ALTER TABLE "Asset" ADD COLUMN "width" INTEGER;

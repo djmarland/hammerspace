@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { renderMarkdown } from "@/lib/markdown";
+import { type ImageDimensions, renderMarkdown } from "@/lib/markdown";
 import { cx } from "@/components/cx";
 import styles from "./MarkdownContent.module.css";
 
@@ -16,12 +16,14 @@ interface MarkdownContentProps {
 	// a post preview listed on the homepage links to the anchor on the post
 	// page itself).
 	headingLinkBase?: string;
+	imageDimensions?: ImageDimensions;
 }
 
 export default function MarkdownContent({
 	content,
 	demoteHeadings,
 	headingLinkBase,
+	imageDimensions,
 }: MarkdownContentProps) {
 	let html: string;
 	try {
@@ -29,6 +31,7 @@ export default function MarkdownContent({
 			headingOffset: demoteHeadings ? 1 : 0,
 			headingLinkBase,
 			optimizeImages: true,
+			imageDimensions,
 		});
 	} catch (error) {
 		console.error("Markdown rendering error:", error);

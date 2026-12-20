@@ -1,5 +1,6 @@
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import "dotenv/config";
 
 const EXTENSION_BY_MIME_TYPE: Record<string, string> = {
@@ -30,9 +31,24 @@ function resolveExtension(file: File): string {
 	return EXTENSION_BY_MIME_TYPE[file.type] ?? "";
 }
 
-export async function writeUploadedFile(
-	file: File,
-): Promise<{ filename: string; size: number; mimeType: string }> {
+async function measureImage(
+	input: Buffer,
+): Promise<{ width: number; height: number } | null> {
+	try {
+		const { autoOrient } = await sharp(input).metadata();
+		return { width: autoOrient.width, height: autoOrient.height };
+	} catch {
+		return null;
+	}
+}
+
+export async function writeUploadedFile(file: File): Promise<{
+	filename: string;
+	size: number;
+	mimeType: string;
+	width: number | null;
+	height: number | null;
+}> {
 	const uploadDir = getUploadDir();
 	const id = crypto.randomUUID();
 	const extension = resolveExtension(file);
@@ -41,11 +57,14 @@ export async function writeUploadedFile(
 	await mkdir(uploadDir, { recursive: true });
 	const bytes = Buffer.from(await file.arrayBuffer());
 	await writeFile(path.join(uploadDir, filename), bytes);
+	const dimensions = await measureImage(bytes);
 
 	return {
 		filename,
 		size: file.size,
 		mimeType: file.type || "application/octet-stream",
+		width: dimensions?.width ?? null,
+		height: dimensions?.height ?? null,
 	};
 }
 

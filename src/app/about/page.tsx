@@ -4,6 +4,7 @@ import MarkdownContent from "@/components/Blog/MarkdownContent";
 import SidePageHeader from "@/components/Blog/SidePageHeader";
 import SiteTemplate from "@/components/Templates/SiteTemplate/SiteTemplate";
 import Socials from "@/components/Molecules/Socials/Socials";
+import { getImageDimensions } from "@/lib/assets";
 import { isPostPublic } from "@/lib/blog";
 import { getPostBySlug } from "@/lib/posts";
 import profileImage from "./profile.jpeg";
@@ -28,6 +29,9 @@ export default async function AboutPage() {
 		post && post.status === "PUBLISHED" && isPostPublic(post.publishedAt)
 			? post
 			: null;
+	const imageDimensions = publicPost
+		? await getImageDimensions(publicPost.content)
+		: {};
 
 	return (
 		<SiteTemplate
@@ -50,7 +54,10 @@ export default async function AboutPage() {
 				{publicPost && (
 					<>
 						<Socials />
-						<MarkdownContent content={publicPost.content} />
+						<MarkdownContent
+							content={publicPost.content}
+							imageDimensions={imageDimensions}
+						/>
 					</>
 				)}
 				<Socials />
