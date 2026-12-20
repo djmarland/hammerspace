@@ -43,14 +43,12 @@ export async function createAssetFromUpload(
 	}
 
 	try {
-		const { filename, size, mimeType } = await writeUploadedFile(file as File);
+		const upload = await writeUploadedFile(file as File);
 		await prisma.asset.create({
 			data: {
 				title: (title as string).trim(),
 				alt: (alt as string).trim(),
-				filename,
-				mimeType,
-				size,
+				...upload,
 			},
 		});
 	} catch (error) {

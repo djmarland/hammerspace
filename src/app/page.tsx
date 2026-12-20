@@ -5,6 +5,7 @@ import PostBody from "@/components/Blog/PostBody";
 import CoverHeading from "@/components/Blog/CoverHeading";
 import ReadingTime from "@/components/Blog/ReadingTime";
 import SiteTemplate from "@/components/Templates/SiteTemplate/SiteTemplate";
+import { getImageDimensions } from "@/lib/assets";
 import { getLatestPublicPosts } from "@/lib/posts";
 import styles from "./page.module.css";
 import { RssIcon } from "@/components/Icons/RssIcon.tsx";
@@ -22,6 +23,9 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 
 export default async function HomePage() {
 	const posts = await getLatestPublicPosts(5);
+	const imageDimensions = await getImageDimensions(
+		...posts.map((post) => post.content),
+	);
 
 	return (
 		<SiteTemplate
@@ -71,7 +75,11 @@ export default async function HomePage() {
 										<ReadingTime wordCount={post.wordCount} />
 									</div>
 								</CoverHeading>
-								<PostBody post={post} demoteHeadings />
+								<PostBody
+									post={post}
+									demoteHeadings
+									imageDimensions={imageDimensions}
+								/>
 							</article>
 						))}
 					</div>

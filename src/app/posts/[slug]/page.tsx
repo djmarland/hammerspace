@@ -6,6 +6,7 @@ import PostBody from "@/components/Blog/PostBody";
 import SidePageHeader from "@/components/Blog/SidePageHeader";
 import ReadingTime from "@/components/Blog/ReadingTime";
 import SiteTemplate from "@/components/Templates/SiteTemplate/SiteTemplate";
+import { getImageDimensions } from "@/lib/assets";
 import { isPostPublic } from "@/lib/blog";
 import { getPostBySlug } from "@/lib/posts";
 import { absoluteUrl, site } from "@/lib/site";
@@ -76,6 +77,7 @@ export default async function PostPage({ params }: PostPageProps) {
 	if (!post) {
 		notFound();
 	}
+	const imageDimensions = await getImageDimensions(post.content);
 
 	return (
 		<SiteTemplate
@@ -125,6 +127,7 @@ export default async function PostPage({ params }: PostPageProps) {
 						mastodonUrl: post.mastodonUrl,
 						blueskyUrl: post.blueskyUrl,
 					}}
+					imageDimensions={imageDimensions}
 				/>
 			</article>
 			<hr />

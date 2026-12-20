@@ -3,6 +3,7 @@ import type { DiscussLinksProps } from "@/components/Blog/DiscussLinks";
 import MarkdownContent from "@/components/Blog/MarkdownContent";
 import ReadingTime from "@/components/Blog/ReadingTime";
 import Socials from "@/components/Molecules/Socials/Socials";
+import type { ImageDimensions } from "@/lib/markdown";
 import styles from "./PostBody.module.css";
 
 // "markdown" is a bare hook class with no matching CSS rule; "piko-prose"
@@ -16,12 +17,14 @@ interface PostBodyProps {
 	// this isn't it.
 	demoteHeadings?: boolean;
 	discussion?: DiscussLinksProps;
+	imageDimensions?: ImageDimensions;
 }
 
 export default function PostBody({
 	post,
 	demoteHeadings,
 	discussion,
+	imageDimensions,
 }: PostBodyProps) {
 	return (
 		<div className={styles.body}>
@@ -30,6 +33,7 @@ export default function PostBody({
 					content={post.content}
 					demoteHeadings={demoteHeadings}
 					headingLinkBase={demoteHeadings ? `/posts/${post.slug}` : undefined}
+					imageDimensions={imageDimensions}
 				/>
 				<Socials discussion={discussion} />
 			</div>

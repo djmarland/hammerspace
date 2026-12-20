@@ -64,6 +64,8 @@ model Asset {
   filename  String   @unique
   mimeType  String
   size      Int
+  width     Int?
+  height    Int?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
