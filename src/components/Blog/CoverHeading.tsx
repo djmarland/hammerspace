@@ -9,6 +9,7 @@ interface CoverHeadingProps {
 	// Render the same cut-corner block even without a cover (the element's own
 	// background shows instead of an image).
 	solid?: boolean;
+	preload?: boolean;
 	as?: ElementType;
 	className?: string;
 	children: ReactNode;
@@ -22,6 +23,7 @@ interface CoverHeadingProps {
 export default function CoverHeading({
 	coverAsset,
 	solid,
+	preload,
 	as: Tag = "header",
 	className,
 	children,
@@ -37,6 +39,7 @@ export default function CoverHeading({
 			{coverAsset && (
 				<CoverImage
 					cover={coverAsset}
+					preload={preload}
 					sizes="(max-width: 56rem) 100vw, min(66vw, 720px)"
 					backgroundWidth={720}
 					className={styles.cover}

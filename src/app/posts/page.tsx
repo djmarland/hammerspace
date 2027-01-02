@@ -41,9 +41,9 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
 					Showing {archive.posts.length} of {archive.totalCount} posts.
 				</p>
 				<ol className="piko-vstack">
-					{archive.posts.map((post) => (
+					{archive.posts.map((post, index) => (
 						<li key={post.id}>
-							<PostCard post={post} />
+							<PostCard post={post} preloadCover={index === 0} />
 						</li>
 					))}
 				</ol>

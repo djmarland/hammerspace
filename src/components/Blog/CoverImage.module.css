@@ -5,6 +5,13 @@
 	background: var(--cover-image) center / cover no-repeat;
 }
 
+/* Keep in step with the preload's media query in CoverImage.tsx. */
+@media (max-width: 40rem) {
+	.themed {
+		background-image: var(--cover-image-narrow);
+	}
+}
+
 @supports (
 	background-image: light-dark(
 			linear-gradient(#fff, #fff),

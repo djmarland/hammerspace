@@ -24,6 +24,12 @@ function toImageSet(src: string, width: number) {
 	return `image-set(${candidates.join(", ")})`;
 }
 
+// Small screens get one modest size at every density: an exact match for a 3x
+// phone isn't worth several times the bytes on a faded, decorative image.
+function toNarrowUrl(src: string) {
+	return getImageProps({ src, alt: "", width: 414, height: 414 }).props.src;
+}
+
 // A decorative cover. With a dark variant, browsers that support images in
 // light-dark() paint it as a background that follows the colour scheme;
 // others keep the plain (light) image.
@@ -34,14 +40,32 @@ export default function CoverImage({
 	preload,
 	className,
 }: CoverImageProps) {
-	const themedStyle = cover.darkUrl
-		? ({
-				"--cover-image": `light-dark(${toImageSet(cover.url, backgroundWidth)}, ${toImageSet(cover.darkUrl, backgroundWidth)})`,
-			} as CSSProperties)
-		: undefined;
+	const narrow = cover.darkUrl && {
+		light: toNarrowUrl(cover.url),
+		dark: toNarrowUrl(cover.darkUrl),
+	};
+	const themedStyle =
+		cover.darkUrl && narrow
+			? ({
+					"--cover-image": `light-dark(${toImageSet(cover.url, backgroundWidth)}, ${toImageSet(cover.darkUrl, backgroundWidth)})`,
+					"--cover-image-narrow": `light-dark(url("${narrow.light}"), url("${narrow.dark}"))`,
+				} as CSSProperties)
+			: undefined;
 
 	return (
 		<>
+			{preload &&
+				narrow &&
+				(["light", "dark"] as const).map((scheme) => (
+					<link
+						key={scheme}
+						rel="preload"
+						as="image"
+						href={narrow[scheme]}
+						media={`(max-width: 40rem) and (prefers-color-scheme: ${scheme})`}
+						fetchPriority="high"
+					/>
+				))}
 			<Image
 				src={cover.url}
 				alt=""

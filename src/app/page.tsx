@@ -56,10 +56,11 @@ export default async function HomePage() {
 			<div className="piko-vstack">
 				<section className="section">
 					<div className={styles.postList}>
-						{posts.map((post) => (
+						{posts.map((post, index) => (
 							<article key={post.id} className={styles.post}>
 								<CoverHeading
 									coverAsset={post.coverAsset}
+									preload={index === 0}
 									className="piko-vstack--small"
 								>
 									<h2 className={`${styles.postTitle} piko-t-h2`}>
