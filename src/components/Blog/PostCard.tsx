@@ -6,13 +6,18 @@ import styles from "./PostCard.module.css";
 interface PostCardProps {
 	post: PublicPostSummary;
 	headingLevel?: "h2" | "h3";
+	preloadCover?: boolean;
 }
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 	dateStyle: "medium",
 });
 
-export default function PostCard({ post, headingLevel = "h2" }: PostCardProps) {
+export default function PostCard({
+	post,
+	headingLevel = "h2",
+	preloadCover,
+}: PostCardProps) {
 	const Heading = headingLevel;
 
 	return (
@@ -20,6 +25,7 @@ export default function PostCard({ post, headingLevel = "h2" }: PostCardProps) {
 			as="article"
 			solid
 			coverAsset={post.coverAsset}
+			preload={preloadCover}
 			className={`piko-card ${styles.card}`}
 		>
 			<p className="piko-t-meta">

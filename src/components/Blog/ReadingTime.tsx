@@ -3,6 +3,7 @@
 import {
 	useCallback,
 	useEffect,
+	useId,
 	useRef,
 	useState,
 	useSyncExternalStore,
@@ -50,6 +51,7 @@ export default function ReadingTime({
 	storageKey = ["reader", "blog", "reading-speed-wpm"],
 	variant = "meta",
 }: ReadingTimeProps) {
+	const speedInputId = useId();
 	const dialogRef = useRef<HTMLDialogElement | null>(null);
 	const stopDialogRef = useRef<HTMLDialogElement | null>(null);
 
@@ -255,9 +257,9 @@ export default function ReadingTime({
 				>
 					<div className={styles.dialogContent}>
 						<div className={styles.speedField}>
-							<label htmlFor="reading-speed">Words read per minute</label>
+							<label htmlFor={speedInputId}>Words read per minute</label>
 							<input
-								id="reading-speed"
+								id={speedInputId}
 								type="number"
 								min={1}
 								step={1}
@@ -319,9 +321,9 @@ export default function ReadingTime({
 					<p className={styles.timerStatus}>
 						Elapsed time: {formatDuration(liveElapsedMs)}
 					</p>
-					<label htmlFor="stop-reading-speed">Words per minute</label>
+					<label htmlFor={speedInputId}>Words per minute</label>
 					<input
-						id="stop-reading-speed"
+						id={speedInputId}
 						type="number"
 						min={1}
 						step={1}
